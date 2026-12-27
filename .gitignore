@@ -1,0 +1,55 @@
+# Keep dependency lockfiles (Cargo.lock, uv.lock, poetry.lock) in Git.
+
+# Rust / Cargo
+target/
+*.rs.bk
+*.pdb
+rustc-ice-*.txt
+mutants.out*/
+
+# Python bytecode and compiled extensions (including PyO3 / maturin)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.dylib
+*.dll
+
+# Python environments and local credentials
+.venv/
+venv/
+env/
+.conda/
+__pypackages__/
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+.pypirc
+
+# Python packaging
+build/
+dist/
+wheels/
+*.whl
+*.egg
+*.egg-info/
+.eggs/
+
+# Tests, coverage, type checking and linting
+.pytest_cache/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.pyre/
+
+# Jupyter
+.ipynb_checkpoints/
