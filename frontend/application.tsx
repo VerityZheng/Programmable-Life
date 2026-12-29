@@ -2,33 +2,48 @@ import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { type Summary, useRequest } from "./client"
 import { Icon } from "./components/Icon"
+import { LaboratoryHome, labSections, Reserved, silicon, Workspaces } from "./components/Sections"
 import { Laboratory, modes } from "./laboratory/Laboratory"
 import { Browse } from "./library/Browse"
 import { Library, Ontology } from "./library/Library"
-import { isSource, linkFor, matchesPath, repo, type Catalog } from "./library/catalog"
+import { heading, isSource, linkFor, matchesPath, repo, type Catalog } from "./library/catalog"
 import { go, Link, useLocation } from "./library/navigation"
 import "./styles.css"
 import "./library/library.css"
+import "./components/sections.css"
 
-const labPath = (mode: (typeof modes)[number]) => "/laboratory/" + mode.toLowerCase()
+const labPath = (mode: (typeof modes)[number]) => silicon + "/" + mode.toLowerCase()
 
 function Application() {
   const url = useLocation()
   const path = url.pathname.replace(/\/+$/, "") || "/library"
   const [selection, select] = useState<Summary[]>()
-  const lab = path === "/laboratory" || modes.some(name => labPath(name) === path)
+  const labHome = path === "/laboratory"
+  const lab = labHome || path.startsWith("/laboratory/")
+  const reserved = labSections.find(section => section.href === path && path !== silicon)
   const { data, error } = useRequest<Catalog>(lab ? null : "browse")
   const item = data?.items.find(candidate => matchesPath(candidate, path))
   const category = path.match(/^\/library\/browse\/(.+)$/)?.[1]?.replaceAll("-", "_") ?? ""
   const browsing = path === "/library" || (!!category && data?.folders.includes(category))
-  const mode = modes.find(name => labPath(name) === path) ?? "Compare"
-  const [lastTool, rememberTool] = useState(labPath(mode))
+  const [lastTool, rememberTool] = useState<(typeof modes)[number]>("Compare")
+  const mode =
+    path === silicon
+      ? lastTool
+      : modes.find(name => labPath(name) === path || "/laboratory/" + name.toLowerCase() === path)
   const [searchRequested, requestSearch] = useState(false)
-  const pageName = item?.name ?? (lab ? mode : "Library")
+  const notFound = lab ? !labHome && !mode && !reserved : !!data && !browsing && !item
+  let pageName = lab ? "Laboratory" : "Library"
+  if (notFound) pageName = "Page not found"
+  else if (mode) pageName = mode + " · Silicon Laboratory"
+  else if (reserved) pageName = reserved.name
+  else if (item) pageName = item.name
+  else if (category) pageName = heading(category)
 
   useEffect(() => {
-    if (lab) rememberTool(labPath(mode))
-  }, [lab, mode])
+    if (!mode) return
+    rememberTool(mode)
+    if (path !== labPath(mode)) go(labPath(mode), true)
+  }, [path, mode])
 
   useEffect(() => {
     if (!searchRequested) return
@@ -61,24 +76,17 @@ function Application() {
 
   function compare(item: Summary) {
     select([item])
-    go("/laboratory/compare")
+    go(labPath("Compare"))
   }
   return (
     <>
       <header className="mast">
         <div className="container row">
-          <Link className="brand" href="/library">
+          <Link className="brand" href="/library" aria-label="Programmable-Life home">
             <img alt="" src="/mark.svg" />
             Programmable-Life
           </Link>
-          <nav className="row" aria-label="Workspace">
-            <Link href="/library" aria-current={!lab ? "page" : undefined}>
-              Library
-            </Link>
-            <Link href={lastTool} aria-current={lab ? "page" : undefined}>
-              Laboratory
-            </Link>
-          </nav>
+          <Workspaces lab={lab} />
           <div className="mast-actions">
             {!browsing && (
               <button
@@ -103,7 +111,7 @@ function Application() {
           </div>
         </div>
       </header>
-      <main className={"container" + (browsing ? " browsing" : "")}>
+      <main className={"container" + (browsing || labHome ? " browsing" : "")}>
         {error && <p role="alert">{error}</p>}
         {!lab && !data && !error && <p role="status">Loading Library…</p>}
         {data && browsing && (
@@ -116,14 +124,19 @@ function Application() {
           ) : (
             <Library key={item.identifier} item={item} onCompare={compare} />
           ))}
-        {data && !lab && !browsing && !item && (
+        {labHome && <LaboratoryHome />}
+        {reserved && <Reserved section={reserved} />}
+        {notFound && (
           <section className="nothing">
             <h1>Page not found</h1>
-            <Link href="/library">Browse the Library</Link>
+            {lab ? (
+              <Link href="/laboratory">Laboratory overview</Link>
+            ) : (
+              <Link href="/library">Library overview</Link>
+            )}
           </section>
         )}
         <Laboratory
-          active={lab}
           selected={selection}
           onSelect={select}
           mode={mode}

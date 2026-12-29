@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Icon, type IconName } from "../components/Icon"
+import { LibrarySections, libraryGroups } from "../components/Sections"
 import { Helix, MiniCurve } from "./Artwork"
 import {
   categoryUrl,
@@ -16,18 +17,8 @@ import { Crumbs, go, Link } from "./navigation"
 
 type BrowserProps = { catalog: Catalog; category: string; query: string }
 
-const categoryIcons: Record<string, IconName> = {
-  general: "layers",
-  biological: "biological",
-  ontology: "ontology",
-}
-
 function BrowseTree({ folders, current }: { folders: string[]; current: string }) {
-  const [expanded, open] = useState(
-    new Set(
-      current ? pathFor(current) : matchMedia("(min-width:671px)").matches ? ["general"] : [],
-    ),
-  )
+  const [expanded, open] = useState(new Set(current ? pathFor(current) : []))
   useEffect(() => {
     if (current) open(before => new Set([...before, ...pathFor(current)]))
   }, [current])
@@ -40,7 +31,7 @@ function BrowseTree({ folders, current }: { folders: string[]; current: string }
   function children(parent: string): string[] {
     return folders.filter(path => path.split("/").slice(0, -1).join("/") === parent)
   }
-  function branch(path: string) {
+  function branch(path: string, icon?: IconName) {
     const nested = children(path)
     const isOpen = expanded.has(path)
     const name = heading(path)
@@ -48,7 +39,7 @@ function BrowseTree({ folders, current }: { folders: string[]; current: string }
       <li key={path}>
         <div className={current === path ? "folder-row active" : "folder-row"}>
           <Link href={categoryUrl(path)} aria-current={current === path ? "page" : undefined}>
-            {categoryIcons[path] && <Icon name={categoryIcons[path]} />}
+            {icon && <Icon name={icon} />}
             <span>{name}</span>
           </Link>
           {!!nested.length && (
@@ -61,7 +52,7 @@ function BrowseTree({ folders, current }: { folders: string[]; current: string }
             </button>
           )}
         </div>
-        {isOpen && nested.length > 0 && <ul>{nested.map(branch)}</ul>}
+        {isOpen && nested.length > 0 && <ul>{nested.map(child => branch(child))}</ul>}
       </li>
     )
   }
@@ -77,10 +68,17 @@ function BrowseTree({ folders, current }: { folders: string[]; current: string }
             </Link>
           </div>
         </li>
-        {Object.keys(categoryIcons)
-          .filter(name => folders.includes(name))
-          .map(branch)}
       </ul>
+      {libraryGroups.map(group => {
+        const available = group.sections.filter(section => folders.includes(section.path))
+        if (!available.length) return null
+        return (
+          <section key={group.name}>
+            <h3 className="group-label">{group.name}</h3>
+            <ul>{available.map(section => branch(section.path, section.icon))}</ul>
+          </section>
+        )
+      })}
     </nav>
   )
 }
@@ -140,6 +138,7 @@ export function Browse({ catalog, category, query }: BrowserProps) {
   const input = useRef<HTMLInputElement>(null)
   const base = categoryUrl(category)
   const searching = !!query.trim()
+  const home = !category && !searching
   const found = filterItems(catalog.items, category, query)
   const entries = found.filter(item => !isSource(item))
   const sources = found.filter(isSource)
@@ -159,7 +158,7 @@ export function Browse({ catalog, category, query }: BrowserProps) {
       <section className="library-hero">
         <Helix />
         <div className="hero-type">
-          <h1>Library</h1>
+          <h1>{!category || searching ? "Library" : heading(category.split("/")[0]!)}</h1>
           <form
             role="search"
             className="finder"
@@ -178,7 +177,9 @@ export function Browse({ catalog, category, query }: BrowserProps) {
               spellCheck={false}
               value={query}
               maxLength={120}
-              placeholder="Search by name or abbreviation"
+              placeholder={
+                category ? "Search across the Library" : "Search by name or abbreviation"
+              }
               onChange={e => edit(e.target.value)}
               onKeyDown={e => {
                 if (e.key === "Escape") {
@@ -197,63 +198,66 @@ export function Browse({ catalog, category, query }: BrowserProps) {
           </form>
         </div>
       </section>
-      <div className="columns">
-        <BrowseTree folders={catalog.folders} current={category} />
-        <div className="results">
-          {searching ? (
-            <div className="search-context" role="status">
-              {found.length} {found.length === 1 ? "result" : "results"} in the Library
-            </div>
-          ) : (
-            category && (
-              <div className="folder-contents">
-                <Crumbs category={category} current />
-                {childFolders.length > 0 && (
-                  <div className="subfolders">
-                    {childFolders.map(path => (
-                      <Link key={path} href={categoryUrl(path)}>
-                        <Icon name="folder" />
-                        {heading(path)}
-                        <Icon name="chevron" />
-                      </Link>
-                    ))}
-                  </div>
+      {home ? (
+        <LibrarySections />
+      ) : (
+        <div className="columns">
+          <BrowseTree folders={catalog.folders} current={category} />
+          <div className="results">
+            {searching ? (
+              <div className="search-context" role="status">
+                {found.length} {found.length === 1 ? "result" : "results"} in the Library
+              </div>
+            ) : (
+              category && (
+                <div className="folder-contents">
+                  <Crumbs category={category} current />
+                  {childFolders.length > 0 && (
+                    <div className="subfolders">
+                      {childFolders.map(path => (
+                        <Link key={path} href={categoryUrl(path)}>
+                          <Icon name="folder" />
+                          {heading(path)}
+                          <Icon name="chevron" />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            )}
+            <Section
+              key={"entries:" + category + "?" + query}
+              name="Knowledge entries"
+              items={entries}
+            />
+            <Section
+              key={"sources:" + category + "?" + query}
+              name="Ontology sources"
+              items={sources}
+            />
+            {!found.length && (!childFolders.length || searching) && (
+              <div className="nothing">
+                {searching ? (
+                  <>
+                    <h2>No matches</h2>
+                    <p>Try a full name, an abbreviation, or a different keyword.</p>
+                    <button onClick={clear}>Clear search</button>
+                  </>
+                ) : (
+                  <>
+                    <h2>Stay tuned.</h2>
+                    <Link href="/library">
+                      <Icon name="left" />
+                      Library overview
+                    </Link>
+                  </>
                 )}
               </div>
-            )
-          )}
-          <Section
-            key={"entries:" + category + "?" + query}
-            name="Knowledge entries"
-            items={entries}
-          />
-          <Section
-            key={"sources:" + category + "?" + query}
-            name="Ontology sources"
-            items={sources}
-          />
-          {!found.length && (!childFolders.length || searching) && (
-            <div className="nothing">
-              {searching ? (
-                <>
-                  <h2>No matches</h2>
-                  <p>Try a full name, an abbreviation, or a different keyword.</p>
-                  <button onClick={clear}>Clear search</button>
-                </>
-              ) : (
-                <>
-                  <h2>{heading(category)}</h2>
-                  <p>No entries in this category yet.</p>
-                  <Link href="/library">
-                    <Icon name="left" />
-                    Library overview
-                  </Link>
-                </>
-              )}
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

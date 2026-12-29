@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "screenshots": "npm run build && node screenshots/update.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
@@ -16,6 +17,7 @@
   "devDependencies": {
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "playwright-core": "1.62.1",
     "typescript": "7.1.2",
     "vite": "8.4.6"
   }

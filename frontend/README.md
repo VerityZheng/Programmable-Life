@@ -8,12 +8,15 @@ The browser interface connects the Library and the Silicon Laboratory through a 
 | --- | --- |
 | [Library](library/) | Category navigation, search, concept pages, and ontology sources |
 | [Laboratory](laboratory/) | Comparison, composition, and evaluation tools |
-| [Components](components/) | Search, selection, and interface icons |
+| [Components](components/) | Section navigation, artwork, search, selection, and icons |
+| [Screenshots](screenshots/) | Homepages shown in the project README |
 | [Visualization](visualization/) | Function plots, sample motion, output distributions, and the ordered color palette |
 
 ## Navigation
 
-Browse categories from `/library` or press `Ctrl+K` to search across the Library. Names, abbreviations, aliases, and keywords are searchable. Use **Copy link** on an entry or ontology page to save its address. A local address works only while the service is running on that computer.
+Open `/library` to browse knowledge entries and ontology sources. Press `Ctrl+K` to search by name, abbreviation, alias, or keyword. Use **Copy link** on an entry or ontology page to save its address. A local address works only while the service is running on that computer.
+
+Open `/laboratory` to choose a workspace. Silicon Laboratory provides Compare, Build, and Evaluate. The arrow beside Library or Laboratory in the header opens its section menu.
 
 ## Visualization
 
@@ -30,3 +33,7 @@ In **Build**, drag a Library item into the chain or select it to append a node. 
 ## Development
 
 After [local setup](../README.md#run-locally), keep the backend running on port 8000. In a second terminal, run `npm --prefix frontend run dev` from the project root. The development server forwards requests under `/api` to the backend.
+
+The homepage, header menu, and category tree share `libraryGroups` in [Sections.tsx](components/Sections.tsx). Add a new area to its group using the directory name under `library/`.
+
+When either homepage changes, refresh both images in the same commit. With the local service running, run `npm --prefix frontend run screenshots` from the project root. This command rebuilds the frontend and uses an installed copy of Microsoft Edge on Windows or Google Chrome on other platforms.

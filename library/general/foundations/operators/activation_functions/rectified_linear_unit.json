@@ -11,6 +11,30 @@
   "output": "Nonnegative tensor of the same shape",
   "parameters": [],
   "hyperparameters": [],
+  "resource_cost": {
+    "scope": "Each pass processes dense tensors of the same shape and data type without operator fusion. It reads each input element once and writes each output element once.",
+    "symbols": {
+      "n": "Number of elements per tensor across the entire batch",
+      "s": "Bytes per element"
+    },
+    "forward": {
+      "comparisons": "n",
+      "multiply_accumulates": "0",
+      "read_bytes": "n × s",
+      "write_bytes": "n × s",
+      "logical_traffic_bytes": "2 × n × s"
+    },
+    "backward": {
+      "rule": "Given the saved output y and the incoming gradient g, return g where y > 0 and zero elsewhere. This selects a subgradient of zero at x = 0.",
+      "comparisons": "n",
+      "multiply_accumulates": "0",
+      "read_bytes": "2 × n × s",
+      "write_bytes": "n × s",
+      "logical_traffic_bytes": "3 × n × s"
+    },
+    "time_complexity": "Θ(n)",
+    "auxiliary_space_complexity": "Θ(1)"
+  },
   "properties": [
     "The slope is zero for negative inputs and one for positive inputs. The derivative at zero is undefined.",
     "Applying ReLU twice gives the same result as applying it once."
@@ -30,6 +54,18 @@
     {
       "name": "PyTorch · ReLU",
       "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.ReLU.html"
+    },
+    {
+      "name": "ITU-T F.748.18 · Appendix I, Table I.1 · Forward comparisons",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-F.748.18-202212-I%21%21PDF-E&lang=e&type=items#page=13"
+    },
+    {
+      "name": "NVIDIA · GPU Performance Background · Memory traffic assumptions",
+      "url": "https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html"
+    },
+    {
+      "name": "PyTorch · ReLU backward rule",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.7.0/tools/autograd/derivatives.yaml#L1867-L1869"
     }
   ]
 }

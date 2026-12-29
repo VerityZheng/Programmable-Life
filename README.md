@@ -14,13 +14,13 @@ Programmable-Life connects a library of artificial intelligence concepts and met
 
 | Name | Scope |
 | --- | --- |
-| [Library](library/) | Structured entries for artificial intelligence concepts and methods, with source references and links to ontology terms |
-| [Laboratory](laboratory/) | |
-| &nbsp;&nbsp;[Silicon&nbsp;Laboratory](laboratory/silicon/) | |
-| &nbsp;&nbsp;[Carbon&nbsp;Laboratory](laboratory/carbon/) | |
-| &nbsp;&nbsp;[Programmable&#8209;Life](laboratory/programmable_life/) | |
-| [Frontend](frontend/) | Web interface for browsing the Library, visualizing components, and running experiments |
 | [Backend](backend/) | Python service for Library search and computational graph execution, with numerical operators implemented in Rust |
+| [Frontend](frontend/) | Web interface for browsing the Library, visualizing components, and running experiments |
+| [Laboratory](laboratory/) | |
+| &nbsp;&nbsp;[Programmable&#8209;Life](laboratory/programmable_life/) | |
+| &nbsp;&nbsp;[Carbon&nbsp;Laboratory](laboratory/carbon/) | |
+| &nbsp;&nbsp;[Silicon&nbsp;Laboratory](laboratory/silicon/) | |
+| [Library](library/) | Structured entries for artificial intelligence concepts and methods, with source references and links to ontology terms |
 
 ## Testing
 
@@ -36,7 +36,19 @@ npm --prefix frontend run build
 uv run python -m uvicorn programmable_life.server:create_app --factory --host 127.0.0.1 --port 8000
 ```
 
-Open the [Library](http://127.0.0.1:8000/library) in a browser. Browse the categories, search with `Ctrl+K`, or open the [Rectified Linear Unit (ReLU)](http://127.0.0.1:8000/library/relu) directly. Press `Ctrl+C` in the terminal to stop the service.
+Keep the service running while you explore the two pages below. Press `Ctrl+C` in the terminal to stop it.
+
+### Library
+
+Open the [Library](http://127.0.0.1:8000/library). Under **Knowledge**, browse General or Biological. Under **Reference**, open Ontology. Press `Ctrl+K` to search for [Rectified Linear Unit (ReLU)](http://127.0.0.1:8000/library/relu) by name or abbreviation.
+
+![Library homepage with General and Biological under Knowledge and Ontology under Reference](frontend/screenshots/library.png)
+
+### Laboratory
+
+Open the [Laboratory](http://127.0.0.1:8000/laboratory) and select [Silicon Laboratory](http://127.0.0.1:8000/laboratory/silicon) to compare outputs, build a computational graph, or evaluate a composition. Programmable-Life and Carbon Laboratory are reserved for future use.
+
+![Laboratory homepage with Programmable-Life, Carbon Laboratory, and Silicon Laboratory](frontend/screenshots/laboratory.png)
 
 ### Run automated tests
 

@@ -75,3 +75,19 @@ class LibraryTests(unittest.TestCase):
             path.write_text(entry("a", "Alpha").model_dump_json(), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Identifier"):
                 Library.load(root)
+
+    def test_new_knowledge_area_is_searchable(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            area = root / "another_area"
+            area.mkdir()
+            (area / "example.json").write_text(
+                entry("example", "Example").model_dump_json(), encoding="utf-8"
+            )
+            (area / ".cache").mkdir()
+            (area / ".cache" / "ignored.json").write_text("{}", encoding="utf-8")
+
+            library = Library.load(root)
+            self.assertEqual(library.folders, ("another_area",))
+            self.assertEqual(library.entries["example"].category, ("another_area",))
+            self.assertEqual(library.search("Example").items[0].identifier, "example")

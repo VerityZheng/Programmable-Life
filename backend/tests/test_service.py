@@ -30,6 +30,9 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         limits = (await self.client.get("/api/laboratory")).json()["limits"]
         self.assertEqual(entry["max_values"], limits["max_values"])
         self.assertEqual(entry["ontology_source"]["prefix"], "aio")
+        cost = entry["resource_cost"]
+        self.assertEqual(cost["forward"]["logical_traffic_bytes"], "2 × n × s")
+        self.assertEqual(cost["backward"]["logical_traffic_bytes"], "3 × n × s")
         self.assertEqual((await self.client.get("/api/library?limit=0")).status_code, 422)
         self.assertEqual((await self.client.get("/api/library/unknown")).status_code, 404)
 
@@ -42,6 +45,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("/".join(card["category"]), catalog["folders"])
         self.assertNotIn("properties", card)
         self.assertNotIn("references", card)
+        self.assertNotIn("resource_cost", card)
         prefix = card["ontology"].split(":")[0]
         source = next(item for item in catalog["items"] if item.get("prefix") == prefix)
         self.assertEqual(source["category"], ["ontology", "computing"])
@@ -67,6 +71,13 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
                     "/library/relu",
                     "/library/browse/general",
                     "/library/sources/aio",
+                    "/laboratory",
+                    "/laboratory/programmable-life",
+                    "/laboratory/carbon",
+                    "/laboratory/silicon",
+                    "/laboratory/silicon/compare",
+                    "/laboratory/silicon/build",
+                    "/laboratory/silicon/evaluate",
                     "/laboratory/build",
                 ):
                     self.assertEqual((await client.get(path)).text, "<main>Library</main>")

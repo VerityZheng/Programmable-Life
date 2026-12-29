@@ -173,7 +173,7 @@ p[role="alert"],
   color: var(--ink);
   text-decoration: none;
 }
-.mast nav a {
+.workspace > a {
   display: flex;
   align-items: center;
   color: var(--muted);
@@ -182,11 +182,11 @@ p[role="alert"],
   font-size: 15px;
   font-weight: 500;
 }
-.mast nav a:is(:hover, [aria-current]) {
+.workspace > a:is(:hover, [aria-current]) {
   color: var(--ink);
   text-decoration: none;
 }
-.mast nav a[aria-current]::after {
+.workspace > a[aria-current]::after {
   content: "";
   position: absolute;
   bottom: -1px;

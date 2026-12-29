@@ -560,7 +560,7 @@ main.browsing {
   .mast nav {
     gap: 18px;
   }
-  .mast nav a,
+  .workspace > a,
   .project-link {
     font-size: 14px;
   }

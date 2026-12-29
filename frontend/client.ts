@@ -7,7 +7,23 @@ export type Summary = {
   formula: string | null
   breakpoints: number[]
 }
+type PassCost = {
+  comparisons: string
+  multiply_accumulates: string
+  read_bytes: string
+  write_bytes: string
+  logical_traffic_bytes: string
+}
+export type ResourceCost = {
+  scope: string
+  symbols: Record<string, string>
+  forward: PassCost
+  backward: (PassCost & { rule: string }) | null
+  time_complexity: string
+  auxiliary_space_complexity: string
+}
 export type Entry = Summary & {
+  resource_cost: ResourceCost | null
   max_values: number
   category: string[]
   definition: string

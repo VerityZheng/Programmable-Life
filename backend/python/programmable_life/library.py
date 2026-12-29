@@ -56,7 +56,29 @@ class Card(Summary):
     visualization: Literal["function_curve"] | None = None
 
 
+class PassCost(Record):
+    comparisons: Text
+    multiply_accumulates: Text
+    read_bytes: Text
+    write_bytes: Text
+    logical_traffic_bytes: Text
+
+
+class BackwardCost(PassCost):
+    rule: Text
+
+
+class ResourceCost(Record):
+    scope: Text
+    symbols: dict[Identifier, Text]
+    forward: PassCost
+    backward: BackwardCost | None = None
+    time_complexity: Text
+    auxiliary_space_complexity: Text
+
+
 class Entry(Card):
+    resource_cost: ResourceCost | None = None
     properties: tuple[Text, ...] = ()
     input: Text | None = None
     output: Text | None = None
@@ -111,28 +133,30 @@ class Library:
 
     @classmethod
     def load(cls, root: Path) -> "Library":
-        def entries():
-            for area in ("general", "biological"):
-                for path in sorted((root / area).rglob("*.json")):
-                    entry = Entry.model_validate_json(path.read_bytes())
-                    if path.stem != entry.identifier:
-                        raise ValueError(f"Identifier must match the file name: {path}")
-                    category = path.parent.relative_to(root).parts
-                    yield entry.model_copy(update={"category": category})
-
-        def sources():
-            for path in sorted((root / "ontology").rglob("*.json")):
+        entries = []
+        sources = []
+        folders = []
+        for path in sorted(root.rglob("*")):
+            relative = path.relative_to(root)
+            if any(part.startswith(".") for part in relative.parts):
+                continue
+            if path.is_dir():
+                folders.append(relative.as_posix())
+                continue
+            category = relative.parent.parts
+            if not category or path.suffix != ".json" or not path.is_file():
+                continue
+            if category[0] == "ontology":
                 source = Ontology.model_validate_json(path.read_bytes())
-                category = path.parent.relative_to(root).parts
-                yield source.model_copy(update={"category": category})
+                sources.append(source.model_copy(update={"category": category}))
+            else:
+                entry = Entry.model_validate_json(path.read_bytes())
+                if path.stem != entry.identifier:
+                    raise ValueError(f"Identifier must match the file name: {path}")
+                entries.append(entry.model_copy(update={"category": category}))
 
-        library = cls(entries(), sources())
-        library.folders = tuple(
-            path.relative_to(root).as_posix()
-            for path in sorted(root.rglob("*"))
-            if path.is_dir()
-            and not any(p.startswith(".") for p in path.relative_to(root).parts)
-        )
+        library = cls(entries, sources)
+        library.folders = tuple(folders)
         return library
 
     def catalog(self) -> Catalog:

@@ -1,4 +1,4 @@
-import { type Entry, type Summary, useRequest } from "../client"
+import { type Entry, type ResourceCost, type Summary, useRequest } from "../client"
 import { Icon } from "../components/Icon"
 import { FunctionCurve, usePlotWidth } from "../visualization/FunctionCurve"
 import { colorAt } from "../visualization/colors"
@@ -56,6 +56,69 @@ export function Ontology({ item, items }: { item: Source; items: Item[] }) {
         </div>
       )}
     </article>
+  )
+}
+
+function ResourceDetails({ cost, runnable }: { cost: ResourceCost; runnable: boolean }) {
+  const metrics = [
+    ["comparisons", "Comparisons"],
+    ["multiply_accumulates", "Multiply–accumulate operations"],
+    ["read_bytes", "Bytes read"],
+    ["write_bytes", "Bytes written"],
+    ["logical_traffic_bytes", "Total bytes transferred"],
+  ] as const
+  return (
+    <details className="resource-cost" open>
+      <summary>
+        Estimated resource cost
+        <Icon name="down" />
+      </summary>
+      <div className="cost-layout">
+        <div>
+          <p>{cost.scope}</p>
+          <dl>
+            {Object.entries(cost.symbols).map(([symbol, label]) => (
+              <div key={symbol}>
+                <dt>{symbol}</dt>
+                <dd>{label}</dd>
+              </div>
+            ))}
+          </dl>
+          {cost.backward && <p>{cost.backward.rule}</p>}
+        </div>
+        <table aria-label="Estimated resource cost per pass">
+          <thead>
+            <tr>
+              <th scope="col">Per pass</th>
+              <th scope="col">Forward</th>
+              {cost.backward && <th scope="col">Backward</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {metrics.map(([key, label]) => (
+              <tr key={key}>
+                <th scope="row">{label}</th>
+                <td>{cost.forward[key]}</td>
+                {cost.backward && <td>{cost.backward[key]}</td>}
+              </tr>
+            ))}
+            <tr>
+              <th scope="row">Sequential time</th>
+              <td colSpan={cost.backward ? 2 : 1}>{cost.time_complexity}</td>
+            </tr>
+            <tr>
+              <th scope="row">Auxiliary space</th>
+              <td colSpan={cost.backward ? 2 : 1}>{cost.auxiliary_space_complexity}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="cost-note">
+        Byte counts describe logical reads and writes. Peak memory depends on buffer lifetimes.
+        Auxiliary space excludes inputs, outputs, and saved tensors.
+        {runnable && cost.backward && " The interactive plot runs only the forward pass."}
+      </p>
+    </details>
   )
 }
 
@@ -178,6 +241,9 @@ export function Library({
               </External>
             )}
           </details>
+          {entry.resource_cost && (
+            <ResourceDetails cost={entry.resource_cost} runnable={!!visual} />
+          )}
         </div>
       )}
     </article>

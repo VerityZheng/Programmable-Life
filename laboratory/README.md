@@ -6,9 +6,9 @@ The Laboratory brings Library entries into interactive experiments.
 
 | Name | Scope |
 | --- | --- |
-| [Silicon Laboratory](silicon/) | Computational experiments with implemented operators |
-| [Carbon Laboratory](carbon/) | Reserved for experimental records and data quality review |
 | [Programmable-Life](programmable_life/) | Reserved for comparing predictions with experimental observations |
+| [Carbon Laboratory](carbon/) | Reserved for experimental records and data quality review |
+| [Silicon Laboratory](silicon/) | Computational experiments with implemented operators |
 
 ## Silicon Laboratory
 
