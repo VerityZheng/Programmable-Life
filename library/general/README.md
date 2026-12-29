@@ -6,12 +6,12 @@ The General Library organizes concepts and methods for designing, training, and 
 
 | Name | Scope |
 | --- | --- |
-| Foundations | Mathematics, data representations, interfaces, relations, operators, and algorithms |
-| Parameters | Parameter types, parameterization, parameter sharing, and trainability |
-| Hyperparameters | Settings that govern model architecture, training, and inference |
-| Models | Components, topologies, architectures, model families, roles, and inference methods |
-| State | Non-parameter state, including intermediate values, caches, and optimizer statistics |
-| Training | Learning tasks, data preparation, objectives, optimization, execution, and training strategies |
+| [Foundations](foundations/) | Mathematics, data representations, interfaces, relations, operators, and algorithms |
+| [Parameters](parameters/) | Parameter types, parameterization, parameter sharing, and trainability |
+| [Hyperparameters](hyperparameters/) | Settings that govern model architecture, training, and inference |
+| [Models](models/) | Components, topologies, architectures, model families, roles, and inference methods |
+| [State](state/) | Non-parameter state, including intermediate values, caches, and optimizer statistics |
+| [Training](training/) | Learning tasks, data preparation, objectives, optimization, execution, and training strategies |
 
 ## Organization
 

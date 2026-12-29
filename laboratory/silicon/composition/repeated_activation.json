@@ -1,0 +1,15 @@
+{
+  "name": "Repeated ReLU",
+  "nodes": [
+    {
+      "identifier": "first",
+      "operator": "rectified_linear_unit",
+      "input": "input"
+    },
+    {
+      "identifier": "second",
+      "operator": "rectified_linear_unit",
+      "input": "first"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Artificial Intelligence Ontology",
+  "prefix": "aio",
+  "source": "https://github.com/berkeleybop/artificial-intelligence-ontology",
+  "vocabulary": "https://raw.githubusercontent.com/berkeleybop/artificial-intelligence-ontology/main/aio.obo"
+}

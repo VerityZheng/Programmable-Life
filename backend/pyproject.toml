@@ -1,0 +1,29 @@
+[build-system]
+requires = ["maturin>=1.11,<2"]
+build-backend = "maturin"
+
+[project]
+name = "programmable-life"
+version = "0.1.0"
+description = "Library search and model experiments for Programmable-Life."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.119,<1",
+    "pydantic>=2.11,<3",
+    "uvicorn>=0.36,<1",
+]
+
+[project.optional-dependencies]
+test = ["httpx>=0.28,<1"]
+
+[tool.maturin]
+manifest-path = "rust/Cargo.toml"
+python-source = "python"
+module-name = "programmable_life._native"
+
+[tool.ruff]
+line-length = 96
+src = ["python", "tests"]
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]

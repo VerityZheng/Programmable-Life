@@ -1,0 +1,29 @@
+{
+  "identifier": "rectified_linear_unit",
+  "name": "Rectified Linear Unit",
+  "display_name": "ReLU",
+  "aliases": ["Rectifier", "Rectified linear activation"],
+  "definition": "ReLU maps each negative input to zero and leaves every nonnegative input unchanged.",
+  "formula": "y = max(0, x)",
+  "input": "Real-valued tensor",
+  "output": "Nonnegative tensor of the same shape",
+  "parameters": [],
+  "hyperparameters": [],
+  "properties": [
+    "The slope is zero for negative inputs and one for positive inputs. The derivative at zero is undefined.",
+    "Applying ReLU twice gives the same result as applying it once."
+  ],
+  "ontology": "aio:ReLUFunction",
+  "visualization": "function_curve",
+  "breakpoints": [0],
+  "references": [
+    {
+      "name": "ONNX · Relu, version 14",
+      "url": "https://onnx.ai/onnx/operators/onnx__Relu.html#relu-14"
+    },
+    {
+      "name": "PyTorch · ReLU",
+      "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.ReLU.html"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Input and output",
+  "graph": "repeated_activation",
+  "outputs": ["input", "first"]
+}

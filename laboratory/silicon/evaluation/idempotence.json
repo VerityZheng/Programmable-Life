@@ -1,0 +1,7 @@
+{
+  "name": "ReLU idempotence",
+  "graph": "repeated_activation",
+  "outputs": ["first", "second"],
+  "metric": "maximum_absolute_difference",
+  "tolerance": 0.0
+}

@@ -1,0 +1,86 @@
+"""Local, read-only HTTP interface for the Library and Laboratory."""
+
+from os import environ
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from .laboratory import OPERATORS, Graph, Laboratory, Vector, execute
+from .library import Library, Page, Record
+
+
+class Sample(Record):
+    values: Vector
+
+
+class Experiment(Sample):
+    graph: Graph
+
+
+def create_app(root: Path | None = None) -> FastAPI:
+    directory = root or Path(environ.get("PROGRAMMABLE_LIFE_ROOT", ".")).resolve()
+    library = Library.load(directory / "library")
+    laboratory = Laboratory.load(directory / "laboratory" / "silicon", library)
+    app = FastAPI(title="Programmable-Life", docs_url=None, redoc_url=None)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_, error: RequestValidationError) -> JSONResponse:
+        # Invalid inputs can include nonfinite numbers that JSON cannot encode.
+        details = [{"loc": item["loc"], "msg": item["msg"]} for item in error.errors()]
+        return JSONResponse(status_code=422, content={"detail": details})
+
+    @app.get("/api/library")
+    def search(
+        query: Annotated[str, Query(max_length=120)] = "",
+        offset: Annotated[int, Query(ge=0)] = 0,
+        limit: Annotated[int, Query(ge=1, le=64)] = 24,
+        runnable: bool = False,
+    ) -> Page:
+        return library.search(query, offset, limit, set(OPERATORS) if runnable else None)
+
+    @app.get("/api/library/{identifier}")
+    def entry(identifier: str) -> dict:
+        item = library.entries.get(identifier)
+        if item is None:
+            raise HTTPException(404, "Unknown Library entry")
+        source = library.ontologies[item.ontology.split(":")[0]] if item.ontology else None
+        return {
+            **item.model_dump(),
+            "ontology_source": source,
+            "max_values": laboratory.limits.max_values,
+            "runnable": identifier in OPERATORS,
+        }
+
+    @app.post("/api/operators/{identifier}")
+    def apply_operator(identifier: str, sample: Sample) -> list[float]:
+        if identifier not in OPERATORS:
+            raise HTTPException(404, "Unknown operator")
+        return OPERATORS[identifier](sample.values)
+
+    @app.get("/api/laboratory")
+    def plans() -> Laboratory:
+        return laboratory
+
+    @app.post("/api/laboratory/execute")
+    def run_graph(request: Experiment) -> dict:
+        return {"traces": execute(request.graph, request.values)}
+
+    @app.post("/api/laboratory/{module}/{name}")
+    def run_plan(
+        module: Literal["composition", "comparison", "evaluation"],
+        name: str,
+        sample: Sample,
+    ) -> dict:
+        try:
+            return laboratory.run(module, name, sample.values)
+        except KeyError as error:
+            raise HTTPException(404, "Unknown laboratory plan") from error
+
+    site = directory / "frontend" / "dist"
+    if (site / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=site, html=True))
+    return app

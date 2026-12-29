@@ -1,0 +1,84 @@
+import unittest
+from pathlib import Path
+
+import httpx
+
+from programmable_life.server import create_app
+
+ROOT = Path(__file__).resolve().parents[2]
+OPERATOR = "/api/operators/rectified_linear_unit"
+
+
+class ServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        transport = httpx.ASGITransport(app=create_app(ROOT))
+        self.client = httpx.AsyncClient(transport=transport, base_url="http://test")
+        self.addAsyncCleanup(self.client.aclose)
+
+    async def test_search_and_entry(self):
+        response = await self.client.get("/api/library?query=relu&runnable=true&limit=1")
+        summary = response.json()["items"][0]
+        self.assertEqual(summary["display_name"], "ReLU")
+        self.assertNotIn("properties", summary)
+        entry = (await self.client.get("/api/library/" + summary["identifier"])).json()
+        self.assertTrue(entry["runnable"])
+        self.assertEqual(entry["formula"], summary["formula"])
+        self.assertEqual(entry["breakpoints"], summary["breakpoints"])
+        self.assertEqual(entry["breakpoints"], [0])
+        limits = (await self.client.get("/api/laboratory")).json()["limits"]
+        self.assertEqual(entry["max_values"], limits["max_values"])
+        self.assertEqual(entry["ontology_source"]["prefix"], "aio")
+        self.assertEqual((await self.client.get("/api/library?limit=0")).status_code, 422)
+        self.assertEqual((await self.client.get("/api/library/unknown")).status_code, 404)
+
+    async def test_operator_and_limits(self):
+        response = await self.client.post(OPERATOR, json={"values": [-2, 0, 3]})
+        self.assertEqual(response.json(), [0, 0, 3])
+        limit = (await self.client.get("/api/laboratory")).json()["limits"]["max_values"]
+        full = await self.client.post(OPERATOR, json={"values": [1] * limit})
+        self.assertEqual(len(full.json()), limit)
+        for values in ([], [True], ["3"], [None], [[2]], [1] * (limit + 1)):
+            response = await self.client.post(OPERATOR, json={"values": values})
+            self.assertEqual(response.status_code, 422)
+        for invalid in (b"1e999", b"NaN", b"-Infinity"):
+            response = await self.client.post(
+                OPERATOR,
+                content=b'{"values":[' + invalid + b"]}",
+                headers={"Content-Type": "application/json"},
+            )
+            self.assertEqual(response.status_code, 422)
+        missing = await self.client.post("/api/operators/unknown", json={"values": [0]})
+        self.assertEqual(missing.status_code, 404)
+
+    async def test_plans(self):
+        config = (await self.client.get("/api/laboratory")).json()
+        self.assertIn("repeated_activation", config["composition"])
+        sample = {"values": [-2, 0, 3]}
+        root = "/api/laboratory/"
+        composition = await self.client.post(
+            root + "composition/repeated_activation", json=sample
+        )
+        self.assertEqual(composition.json()["traces"]["second"], [0, 0, 3])
+        comparison = await self.client.post(root + "comparison/input_and_output", json=sample)
+        self.assertEqual(comparison.json()["traces"], {"input": [-2, 0, 3], "first": [0, 0, 3]})
+        evaluation = await self.client.post(root + "evaluation/idempotence", json=sample)
+        result = evaluation.json()["evaluation"]
+        self.assertEqual(result["value"], 0.0)
+        self.assertTrue(result["passed"])
+        missing = await self.client.post(root + "evaluation/unknown", json=sample)
+        self.assertEqual(missing.status_code, 404)
+
+    async def test_working_graph(self):
+        graph = {"name": "Chain", "nodes": []}
+        request = {"values": [-1, 2], "graph": graph}
+        source = "input"
+        limit = (await self.client.get("/api/laboratory")).json()["limits"]["max_nodes"]
+        for i in range(limit):
+            node = {"identifier": f"n{i}", "operator": "rectified_linear_unit", "input": source}
+            graph["nodes"].append(node)
+            source = node["identifier"]
+        response = await self.client.post("/api/laboratory/execute", json=request)
+        self.assertEqual(response.json()["traces"][source], [0, 2])
+        graph["nodes"].append({**node, "identifier": "extra"})
+        response = await self.client.post("/api/laboratory/execute", json=request)
+        self.assertEqual(response.status_code, 422)

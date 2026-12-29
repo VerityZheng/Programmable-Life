@@ -1,0 +1,19 @@
+# Library
+
+The Library gives each concept a single entry that the interface and the Laboratory can reuse.
+
+## Contents
+
+| Name | Scope |
+| --- | --- |
+| [General](general/) | Concepts and methods that apply across domains |
+| [Biological](biological/) | Models and methods specific to biology |
+| [Ontology](ontology/) | Sources and identifiers for biological and computing ontologies |
+
+## Organization
+
+A concept's file name matches its identifier. Its directory determines its category. An entry can describe a concept before a numerical implementation is available.
+
+For a function curve, `breakpoints` records input values where the function changes its rule. ReLU has one breakpoint at zero. Display bounds and sample counts belong to the visualization.
+
+The [ReLU entry](general/foundations/operators/activation_functions/rectified_linear_unit.json) describes the activation function. It links to the [Artificial Intelligence Ontology](ontology/computing/artificial_intelligence_ontology.json) through the identifier `aio:ReLUFunction`.

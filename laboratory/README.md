@@ -1,0 +1,21 @@
+# Laboratory
+
+The Laboratory brings Library entries into interactive experiments.
+
+## Contents
+
+| Name | Scope |
+| --- | --- |
+| [Silicon Laboratory](silicon/) | Computational experiments with implemented operators |
+| [Carbon Laboratory](carbon/) | Reserved for experimental records and data quality review |
+| [Programmable-Life](programmable_life/) | Reserved for comparing predictions with experimental observations |
+
+## Silicon Laboratory
+
+| Name | Scope |
+| --- | --- |
+| [Comparison](silicon/comparison/) | Select the signals to compare on a shared input |
+| [Composition](silicon/composition/) | Connect named operators in execution order |
+| [Evaluation](silicon/evaluation/) | Specify two signals, a metric, and a tolerance |
+
+Comparison and evaluation plans refer to a composition by file name. The browser keeps edits to a working graph in memory. Running a plan leaves the files unchanged.
