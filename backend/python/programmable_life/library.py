@@ -17,25 +17,48 @@ from pydantic import (
 Identifier = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,79}$")]
 Link = Annotated[str, StringConstraints(pattern=r"^https://[^\s]+$")]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+OntologyID = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*:\S+$")]
 
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class Ontology(Record):
+class Source(Record):
     name: Text
-    prefix: Identifier
     category: tuple[Text, ...] = ()
     definition: Text | None = None
     keywords: tuple[Text, ...] = ()
+
+
+class Ontology(Source):
+    prefix: Identifier
     source: Link
     files: dict[Text, Link] = Field(min_length=1)
+
+
+class Standard(Source):
+    identifier: Identifier
+    designation: Text
+    publishers: dict[Text, Link] = Field(min_length=1)
 
 
 class Reference(Record):
     name: Text
     url: Link
+
+
+class Citation(Reference):
+    source: Identifier
+    locator: Text
+
+
+class Category(Record):
+    definition: Text
+    reference: Citation
+    ontology: OntologyID
+    ontology_kind: Literal["class", "subset"]
+    ontology_url: Link
 
 
 class Summary(Record):
@@ -52,7 +75,7 @@ class Card(Summary):
     definition: Text
     aliases: tuple[Text, ...] = ()
     keywords: tuple[Text, ...] = ()
-    ontology: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*:\S+$")
+    ontology: OntologyID | None = None
     visualization: Literal["function_curve"] | None = None
 
 
@@ -94,7 +117,8 @@ class Page(Record):
 
 class Catalog(Record):
     folders: tuple[str, ...]
-    items: tuple[Card | Ontology, ...]
+    categories: dict[str, Category]
+    items: tuple[Card | Ontology | Standard, ...]
 
 
 def search_key(value: str) -> str:
@@ -106,7 +130,9 @@ class Library:
     def __init__(self, entries: Iterable[Entry], ontologies: Iterable[Ontology] = ()):
         self.entries: dict[str, Entry] = {}
         self.ontologies: dict[str, Ontology] = {}
+        self.standards: dict[str, Standard] = {}
         self.folders: tuple[str, ...] = ()
+        self.categories: dict[str, Category] = {}
         self._index: list[tuple[str, str, str]] = []
         for source in ontologies:
             if source.prefix in self.ontologies:
@@ -135,7 +161,9 @@ class Library:
     def load(cls, root: Path) -> "Library":
         entries = []
         sources = []
+        standards = {}
         folders = []
+        categories = {}
         for path in sorted(root.rglob("*")):
             relative = path.relative_to(root)
             if any(part.startswith(".") for part in relative.parts):
@@ -144,11 +172,25 @@ class Library:
                 folders.append(relative.as_posix())
                 continue
             category = relative.parent.parts
+            if path.name == "_category.json":
+                if len(category) != 4 or category[0] in {"ontology", "standards"}:
+                    raise ValueError(
+                        f"Category descriptions require a level-four knowledge folder: {path}"
+                    )
+                categories[relative.parent.as_posix()] = Category.model_validate_json(
+                    path.read_bytes()
+                )
+                continue
             if not category or path.suffix != ".json" or not path.is_file():
                 continue
             if category[0] == "ontology":
                 source = Ontology.model_validate_json(path.read_bytes())
                 sources.append(source.model_copy(update={"category": category}))
+            elif category[0] == "standards":
+                standard = Standard.model_validate_json(path.read_bytes())
+                if path.stem != standard.identifier or path.stem in standards:
+                    raise ValueError(f"Invalid or duplicate standard identifier: {path}")
+                standards[path.stem] = standard.model_copy(update={"category": category})
             else:
                 entry = Entry.model_validate_json(path.read_bytes())
                 if path.stem != entry.identifier:
@@ -156,12 +198,24 @@ class Library:
                 entries.append(entry.model_copy(update={"category": category}))
 
         library = cls(entries, sources)
+        library.standards = standards
+        source_ids = library.ontologies.keys() | standards.keys()
+        for folder, description in categories.items():
+            if description.ontology.split(":")[0] not in library.ontologies:
+                raise ValueError(f"Unknown ontology in {folder}: {description.ontology}")
+            if description.reference.source not in source_ids:
+                raise ValueError(
+                    f"Unknown definition source in {folder}: {description.reference.source}"
+                )
+        library.categories = categories
         library.folders = tuple(folders)
         return library
 
     def catalog(self) -> Catalog:
         return Catalog(
-            folders=self.folders, items=(*self.entries.values(), *self.ontologies.values())
+            folders=self.folders,
+            categories=self.categories,
+            items=(*self.entries.values(), *self.ontologies.values(), *self.standards.values()),
         )
 
     def search(

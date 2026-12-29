@@ -15,6 +15,8 @@ function category(path: string, icon: IconName, motif: Motif, caption: string) {
   return { path, icon, motif, caption, name: heading(path), href: categoryUrl(path) }
 }
 
+export const hardware = category("hardware_and_systems", "hardware", "hardware", "Stay tuned.")
+
 export const libraryGroups = [
   {
     name: "Knowledge",
@@ -23,6 +25,7 @@ export const libraryGroups = [
     sections: [
       category("general", "layers", "surface", "AI concepts, operators, and models"),
       category("biological", "biological", "cell", "Models and methods in biology"),
+      hardware,
     ],
   },
   {
@@ -31,11 +34,33 @@ export const libraryGroups = [
     icon: "ontology",
     sections: [
       category("ontology", "ontology", "tree", "Terms and relationships in biology and computing"),
+      category("standards", "standards", "standards", "Published standards and cited terms"),
     ],
   },
 ] as const
 
 export const silicon = "/laboratory/silicon"
+export const siliconTools = [
+  {
+    name: "Compare",
+    href: silicon + "/compare",
+    motif: "compare",
+    caption: "Compare outputs for the same input.",
+  },
+  {
+    name: "Build",
+    href: silicon + "/build",
+    motif: "build",
+    caption: "Connect components and inspect each step.",
+  },
+  {
+    name: "Evaluate",
+    href: silicon + "/evaluate",
+    motif: "evaluate",
+    caption: "Stay tuned.",
+  },
+] as const
+
 export const labSections: Section[] = [
   {
     name: "Programmable-Life",
@@ -53,7 +78,7 @@ export const labSections: Section[] = [
     name: "Silicon Laboratory",
     href: silicon,
     motif: "chip",
-    caption: "Compare, build, and evaluate",
+    caption: "Compare · Build · Evaluate",
   },
 ]
 
@@ -107,18 +132,57 @@ export function LaboratoryHome() {
   )
 }
 
-export function LabPath() {
+const parents = {
+  "/library": "Library",
+  "/laboratory": "Laboratory",
+  [silicon]: "Silicon Laboratory",
+}
+
+export function BackLink({ href }: { href: keyof typeof parents }) {
   return (
-    <Link className="lab-back" href="/laboratory">
-      <Icon name="left" /> Laboratory
+    <Link className="section-back" href={href}>
+      <Icon name="left" /> {parents[href]}
     </Link>
   )
 }
 
-export function Reserved({ section }: { section: Section }) {
+export function SiliconHome({
+  component,
+}: {
+  component?: { identifier: string; display_name: string }
+}) {
+  const query = component ? "?component=" + component.identifier : ""
   return (
     <>
-      <LabPath />
+      <BackLink href="/laboratory" />
+      <header className="silicon-heading row spread wrap">
+        <h1>Silicon Laboratory</h1>
+        {component && (
+          <Link
+            className="component-chip"
+            href={silicon}
+            aria-label={"Remove " + component.display_name}
+          >
+            <span translate="no">{component.display_name}</span> <Icon name="close" />
+          </Link>
+        )}
+      </header>
+      <nav aria-label="Silicon Laboratory tools" className="section-grid">
+        {siliconTools.map(tool => (
+          <SectionLink
+            key={tool.href}
+            section={tool.name === "Evaluate" ? tool : { ...tool, href: tool.href + query }}
+          />
+        ))}
+      </nav>
+    </>
+  )
+}
+
+export function Reserved({ section, parent }: { section: Section; parent: keyof typeof parents }) {
+  return (
+    <>
+      <BackLink href={parent} />
       <section className={"reserved " + section.motif}>
         <SectionArt motif={section.motif} />
         <h1>{section.name}</h1>
@@ -207,8 +271,8 @@ function Workspace({
 export function Workspaces({ lab }: { lab: boolean }) {
   return (
     <nav className="row" aria-label="Workspace">
-      <Workspace name="Library" groups={libraryGroups} active={!lab} />
       <Workspace name="Laboratory" groups={[{ sections: labSections }]} active={lab} />
+      <Workspace name="Library" groups={libraryGroups} active={!lab} />
     </nav>
   )
 }

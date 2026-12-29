@@ -29,6 +29,8 @@ const symbols = {
 }
 
 const paths = {
+  standards: "M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h5",
+  hardware: "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",
   search: "M17 17l4.5 4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0",
   close: "M6 6l12 12M6 18L18 6",
   add: "M4 12h16M12 4v16",
@@ -37,7 +39,6 @@ const paths = {
   down: "M6 9l6 6 6-6",
   play: "M6 4l13 8-13 8z",
   pause: "M7 5h2v14H7zM15 5h2v14h-2z",
-  reset: "M4 11a8 8 0 1 1 1 5M4 4v7h7",
   expand: "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
   collapse: "M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6",
   check: "M4 12l5 5 11-11",

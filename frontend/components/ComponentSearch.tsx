@@ -4,7 +4,6 @@ import { colorAt, colors } from "../visualization/colors"
 import { Icon } from "./Icon"
 
 type Props = {
-  title: "Select" | "Add to Build"
   selected: Summary[]
   maxSelection?: number
   onApply: (items: Summary[]) => void
@@ -21,12 +20,12 @@ function pageLabel(page: Page | undefined, offset: number) {
   return `${offset + 1}–${offset + count}${page.more ? " +" : ""}`
 }
 
-export function ComponentSearch({ title, selected, maxSelection, onApply, onClose }: Props) {
+export function ComponentSearch({ selected, maxSelection, onApply, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState("")
   const [offset, setOffset] = useState(0)
   const [chosen, setChosen] = useState(selected)
-  const multiple = title === "Select"
+  const multiple = maxSelection !== undefined
   const maximum = Math.min(maxSelection ?? colors.length, colors.length)
   const params = new URLSearchParams({
     query,
@@ -65,7 +64,7 @@ export function ComponentSearch({ title, selected, maxSelection, onApply, onClos
     >
       <div className="catalog-body">
         <header className="row spread">
-          <h2 id="catalog-title">{title}</h2>
+          <h2 id="catalog-title">{multiple ? "Select components" : "Add to Build"}</h2>
           <button aria-label="Close" onClick={onClose}>
             <Icon name="close" />
           </button>

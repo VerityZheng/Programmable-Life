@@ -1,0 +1,12 @@
+{
+  "definition": "function applied to the weighted combination of all inputs to a neuron (3.4.9)",
+  "reference": {
+    "source": "iso_iec_22989_2022",
+    "locator": "3.4.1",
+    "name": "activation function",
+    "url": "https://www.iso.org/obp/ui/en/#iso:std:iso-iec:22989:ed-1:v1:en:term:3.4.1"
+  },
+  "ontology": "aio:ActivationFunctionSubset",
+  "ontology_kind": "subset",
+  "ontology_url": "https://github.com/berkeleybop/artificial-intelligence-ontology/blob/397851c547d1c4d8f06ef184f63c1d40bc86937a/aio.obo#L3"
+}

@@ -6,17 +6,19 @@ The browser interface connects the Library and the Silicon Laboratory through a 
 
 | Name | Scope |
 | --- | --- |
-| [Library](library/) | Category navigation, search, concept pages, and ontology sources |
-| [Laboratory](laboratory/) | Comparison, composition, and evaluation tools |
+| [Library](library/) | Category navigation, search, knowledge entries, ontologies, and standards |
+| [Laboratory](laboratory/) | Component comparison and graph composition |
 | [Components](components/) | Section navigation, artwork, search, selection, and icons |
 | [Screenshots](screenshots/) | Homepages shown in the project README |
 | [Visualization](visualization/) | Function plots, sample motion, output distributions, and the ordered color palette |
 
 ## Navigation
 
-Open `/library` to browse knowledge entries and ontology sources. Press `Ctrl+K` to search by name, abbreviation, alias, or keyword. Use **Copy link** on an entry or ontology page to save its address. A local address works only while the service is running on that computer.
+Open `/library` to browse knowledge entries, ontologies, and standards. Press `Ctrl+K` to search by name, abbreviation, standard number, alias, or keyword. Use **Copy link** on an entry or reference page to save its address. A local address works only while the service is running on that computer.
 
-Open `/laboratory` to choose a workspace. Silicon Laboratory provides Compare, Build, and Evaluate. The arrow beside Library or Laboratory in the header opens its section menu.
+Open `/laboratory` to choose a workspace. The arrow beside Library or Laboratory in the header opens its section menu.
+
+At `/laboratory/silicon`, choose **Compare** or **Build**. **Open in Laboratory** brings the current Library component to this same screen. Both tools offer **Load example** when the workspace is empty. **Evaluate** is reserved for future use.
 
 ## Visualization
 
@@ -28,7 +30,7 @@ The animation draws as many points as there are grid values. Each point starts a
 
 Playback targets 60 frames per second on a 60 Hz display. The counter reports the browser's animation frame rate. Motion starts paused when the system requests reduced motion.
 
-In **Build**, drag a Library item into the chain or select it to append a node. Move the input slider and expand **Inspect** to see the values entering and leaving each node. **Evaluate** uses the saved composition named in the evaluation plan.
+In **Build**, drag a Library item into the chain or select it to append a node. Move the input slider and expand **Inspect** to see the values entering and leaving each node.
 
 ## Development
 

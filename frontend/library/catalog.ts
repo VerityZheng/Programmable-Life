@@ -14,18 +14,38 @@ export type EntryCard = Listing &
     ontology: string | null
   }
 
-export type Source = Listing & {
+type Ontology = Listing & {
   prefix: string
   source: string
   files: Record<string, string>
 }
 
+type Standard = Listing & {
+  identifier: string
+  designation: string
+  publishers: Record<string, string>
+}
+
+export type Source = Ontology | Standard
 export type Item = EntryCard | Source
-export type Catalog = { folders: string[]; items: Item[] }
+type Category = {
+  definition: string
+  reference: { source: string; locator: string; name: string; url: string }
+  ontology: string
+  ontology_kind: "class" | "subset"
+  ontology_url: string
+}
+export type Catalog = { folders: string[]; categories: Record<string, Category>; items: Item[] }
 export const repo = "https://github.com/VerityZheng/Programmable-Life"
-export const isSource = (item: Item): item is Source => "prefix" in item
+export const isSource = (item: Item): item is Source => !("display_name" in item)
+export const isStandard = (item: Item): item is Standard => "designation" in item
+export const sourceId = (item: Source) => (isStandard(item) ? item.identifier : item.prefix)
 export const shortName = (item: Item) =>
-  isSource(item) ? item.prefix.toUpperCase() : item.display_name
+  isStandard(item)
+    ? item.designation
+    : isSource(item)
+      ? item.prefix.toUpperCase()
+      : item.display_name
 const slug = (name: string) => name.replaceAll("_", "-")
 export const categoryUrl = (path: string) => (path ? "/library/browse/" + slug(path) : "/library")
 export const heading = (folder: string) =>
@@ -33,10 +53,13 @@ export const heading = (folder: string) =>
     .split("/")
     .at(-1)!
     .split("_")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word, i) =>
+      i > 0 && word === "and" ? word : word.charAt(0).toUpperCase() + word.slice(1),
+    )
     .join(" ")
 
 export function linkFor(item: Item) {
+  if (isStandard(item)) return "/library/standards/" + slug(item.identifier)
   if (isSource(item)) return "/library/sources/" + item.prefix
   return "/library/" + slug(item.slug || item.identifier)
 }

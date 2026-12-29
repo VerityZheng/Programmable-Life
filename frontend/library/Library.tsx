@@ -1,18 +1,24 @@
-import { type Entry, type ResourceCost, type Summary, useRequest } from "../client"
+import { type Entry, type ResourceCost, useRequest } from "../client"
 import { Icon } from "../components/Icon"
+import { silicon } from "../components/Sections"
 import { FunctionCurve, usePlotWidth } from "../visualization/FunctionCurve"
 import { colorAt } from "../visualization/colors"
 import { sampleInputs } from "../visualization/scale"
 import {
+  categoryUrl,
+  heading,
   isSource,
+  isStandard,
   linkFor,
   repo,
   shortName,
+  sourceId,
+  type Catalog,
   type EntryCard,
   type Item,
   type Source,
 } from "./catalog"
-import { CopyAddress, Crumbs, Link } from "./navigation"
+import { CopyAddress, Crumbs, go, Link } from "./navigation"
 
 export function EntryName({ item }: { item: Item }) {
   const short = shortName(item)
@@ -27,7 +33,7 @@ export function EntryName({ item }: { item: Item }) {
   )
 }
 
-function External({ href, children }: { href: string; children: string }) {
+export function External({ href, children }: { href: string; children: string }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
       {children}
@@ -36,12 +42,27 @@ function External({ href, children }: { href: string; children: string }) {
   )
 }
 
-export function Ontology({ item, items }: { item: Source; items: Item[] }) {
-  const linked = items.filter(
-    value => !isSource(value) && value.ontology?.startsWith(item.prefix + ":"),
+export function SourcePage({
+  item,
+  catalog,
+  clause,
+}: {
+  item: Source
+  catalog: Catalog
+  clause: string | null
+}) {
+  const standard = isStandard(item)
+  const id = sourceId(item)
+  const categories = Object.entries(catalog.categories).filter(([, value]) =>
+    standard
+      ? value.reference.source === id && (!clause || value.reference.locator === clause)
+      : value.ontology.startsWith(id + ":") || value.reference.source === id,
+  )
+  const linked = catalog.items.filter(
+    value => !standard && !isSource(value) && value.ontology?.startsWith(id + ":"),
   )
   return (
-    <article className="library detail ontology">
+    <article className={"library detail " + (standard ? "standard" : "ontology")}>
       <Crumbs category={item.category.join("/")} />
       <div className="title-row row spread wrap">
         <h1>
@@ -51,13 +72,53 @@ export function Ontology({ item, items }: { item: Source; items: Item[] }) {
       </div>
       {item.definition && <p className="definition">{item.definition}</p>}
       <div className="source-links">
-        <External href={item.source}>Ontology repository</External>
-        {Object.entries(item.files).map(([format, url]) => (
-          <External key={format} href={url}>
-            {`Ontology file (${format})`}
-          </External>
-        ))}
+        {standard ? (
+          Object.entries(item.publishers).map(([name, url]) => (
+            <External key={name} href={url}>
+              {name}
+            </External>
+          ))
+        ) : (
+          <>
+            <External href={item.source}>Ontology repository</External>
+            {Object.entries(item.files).map(([format, url]) => (
+              <External key={format} href={url}>{`Ontology file (${format})`}</External>
+            ))}
+          </>
+        )}
       </div>
+      {categories.length > 0 && (
+        <div className="related">
+          <h2>{standard ? "Cited terms" : "Linked categories"}</h2>
+          {categories.map(([path, category]) => (
+            <div key={path}>
+              {standard && (
+                <>
+                  <External href={category.reference.url}>
+                    {`${category.reference.locator} · ${category.reference.name}`}
+                  </External>
+                  <p className="definition">{category.definition}</p>
+                </>
+              )}
+              <Link href={categoryUrl(path)}>
+                {heading(path)} <Icon name="right" />
+              </Link>
+            </div>
+          ))}
+        </div>
+      )}
+      {standard && clause && !categories.length && (
+        <p role="status">No cited term matches this clause.</p>
+      )}
+      {standard &&
+        clause &&
+        Object.values(catalog.categories).some(
+          value => value.reference.source === id && value.reference.locator !== clause,
+        ) && (
+          <Link href={linkFor(item)}>
+            View all cited terms <Icon name="right" />
+          </Link>
+        )}
       {linked.length > 0 && (
         <div className="related">
           <h2>Linked entries</h2>
@@ -139,13 +200,7 @@ function ResourceDetails({ cost, runnable }: { cost: ResourceCost; runnable: boo
   )
 }
 
-export function Library({
-  item,
-  onCompare,
-}: {
-  item: EntryCard
-  onCompare: (entry: Summary) => void
-}) {
+export function Library({ item }: { item: EntryCard }) {
   const { data: entry, error } = useRequest<Entry>("library/" + item.identifier)
   const visual = entry?.visualization === "function_curve" && entry.runnable
   const { width, measure } = usePlotWidth()
@@ -166,7 +221,10 @@ export function Library({
         <div className="row wrap">
           <CopyAddress />
           {visual && (
-            <button className="primary" onClick={() => onCompare(item)}>
+            <button
+              className="primary"
+              onClick={() => go(silicon + "?component=" + item.identifier)}
+            >
               Open in Laboratory <Icon name="right" />
             </button>
           )}

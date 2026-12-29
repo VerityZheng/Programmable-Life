@@ -7,12 +7,15 @@ import {
   filterItems,
   heading,
   isSource,
+  isStandard,
   linkFor,
   pathFor,
+  shortName,
+  sourceId,
   type Catalog,
   type Item,
 } from "./catalog"
-import { EntryName } from "./Library"
+import { EntryName, External } from "./Library"
 import { Crumbs, go, Link } from "./navigation"
 
 type BrowserProps = { catalog: Catalog; category: string; query: string }
@@ -92,7 +95,7 @@ function Card({ item }: { item: Item }) {
     >
       <div className="entry-copy">
         <div className="type-line">
-          <Icon name={source ? "ontology" : "function"} />
+          <Icon name={isStandard(item) ? "standards" : source ? "ontology" : "function"} />
           {heading(item.category.join("/"))}
         </div>
         <h3>
@@ -138,6 +141,10 @@ export function Browse({ catalog, category, query }: BrowserProps) {
   const base = categoryUrl(category)
   const searching = !!query.trim()
   const home = !category && !searching
+  const description = catalog.categories[category]
+  const citation =
+    description &&
+    catalog.items.find(item => isSource(item) && sourceId(item) === description.reference.source)
   const found = filterItems(catalog.items, category, query)
   const entries = found.filter(item => !isSource(item))
   const sources = found.filter(isSource)
@@ -211,6 +218,34 @@ export function Browse({ catalog, category, query }: BrowserProps) {
               category && (
                 <div className="folder-contents">
                   <Crumbs category={category} current />
+                  {description && (
+                    <section className="category-intro">
+                      <h2>{heading(category)}</h2>
+                      <p>
+                        {description.definition}{" "}
+                        <span translate="no">
+                          {citation && isStandard(citation) ? (
+                            <Link
+                              href={
+                                linkFor(citation) +
+                                "?clause=" +
+                                encodeURIComponent(description.reference.locator)
+                              }
+                            >
+                              {citation.designation}, {description.reference.locator}
+                            </Link>
+                          ) : (
+                            <External href={description.reference.url}>
+                              {citation ? shortName(citation) : description.reference.name}
+                            </External>
+                          )}
+                        </span>
+                      </p>
+                      <span translate="no">
+                        <External href={description.ontology_url}>{description.ontology}</External>
+                      </span>
+                    </section>
+                  )}
                   {childFolders.length > 0 && (
                     <div className="subfolders">
                       {childFolders.map(path => (
@@ -233,7 +268,12 @@ export function Browse({ catalog, category, query }: BrowserProps) {
             <Section
               key={"sources:" + category + "?" + query}
               name="Ontology sources"
-              items={sources}
+              items={sources.filter(item => !isStandard(item))}
+            />
+            <Section
+              key={"standards:" + category + "?" + query}
+              name="Standards"
+              items={sources.filter(isStandard)}
             />
             {!found.length && (!childFolders.length || searching) && (
               <div className="nothing">

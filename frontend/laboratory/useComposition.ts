@@ -14,9 +14,11 @@ export function useComposition({ plans, draft, onChange }: BuildProps) {
   const [target, setTarget] = useState<number>()
   const dragging = useRef<Summary | Node | null>(null)
   const example = Object.values(plans.composition)[0]
-  const nodes = draft?.nodes ?? example?.nodes ?? []
+  const nodes = draft?.nodes ?? []
   const extras = draft?.extras ?? []
-  const components = [...(data?.items ?? []), ...extras]
+  const components = [
+    ...new Map([...(data?.items ?? []), ...extras].map(item => [item.identifier, item])).values(),
+  ]
   const capacity = plans.limits.max_nodes
   const full = nodes.length >= capacity
 
@@ -100,6 +102,6 @@ export function useComposition({ plans, draft, onChange }: BuildProps) {
     move,
     remove: (index: number) => update(nodes.filter((_, i) => i !== index)),
     clear: () => update([]),
-    reset: example ? () => onChange(undefined) : undefined,
+    loadExample: example ? () => onChange({ nodes: example.nodes, extras }) : undefined,
   }
 }

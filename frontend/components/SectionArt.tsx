@@ -1,6 +1,18 @@
 import { useEffect, useRef } from "react"
 
-export type Motif = "surface" | "cell" | "tree" | "orbit" | "carbon" | "chip" | "wave"
+export type Motif =
+  | "surface"
+  | "cell"
+  | "tree"
+  | "standards"
+  | "orbit"
+  | "carbon"
+  | "chip"
+  | "hardware"
+  | "wave"
+  | "compare"
+  | "build"
+  | "evaluate"
 type Point = [number, number]
 const { sin, cos, PI } = Math
 
@@ -31,7 +43,7 @@ export function SectionArt({ motif }: { motif: Motif }) {
         ctx.fill()
       }
 
-      const path = (points: Point[], alpha: number, weight = 0.8, fill?: string) => {
+      const path = (points: Point[], alpha: number, weight = 0.8, fill?: string, ink = color) => {
         ctx.beginPath()
         points.forEach(([x, y]) => ctx.lineTo(x, y))
         if (fill) {
@@ -39,7 +51,7 @@ export function SectionArt({ motif }: { motif: Motif }) {
           ctx.fillStyle = fill
           ctx.fill()
         }
-        ctx.strokeStyle = color
+        ctx.strokeStyle = ink
         ctx.globalAlpha = alpha
         ctx.lineWidth = weight
         ctx.stroke()
@@ -72,6 +84,88 @@ export function SectionArt({ motif }: { motif: Motif }) {
             ctx.arc(x, y, 0.58 + z * 0.68, 0, PI * 2)
             ctx.fill()
           }
+        }
+      } else if (motif === "hardware") {
+        for (let side = 0; side < 4; side++) {
+          ctx.rotate(PI / 2)
+          path(
+            [
+              [-46, -46],
+              [46, -46],
+            ],
+            0.94,
+            1.4,
+          )
+          path(
+            [
+              [-36, -36],
+              [36, -36],
+            ],
+            0.45,
+          )
+          for (let i = -4; i <= 4; i++) {
+            const x = i * 9
+            const end: Point = [x * 1.5, -76 + (i % 2 ? 8 : 0)]
+            path([[x, -37], [x, -51], [end[0], -63], end], 0.66, 1.15)
+            dot(end, 2.1)
+          }
+        }
+        for (let x = -3; x <= 3; x++) {
+          for (let y = -3; y <= 3; y++) dot([x * 9, y * 9], 2.6, 1 - (x * x + y * y) / 25)
+        }
+      } else if (motif === "compare") {
+        for (let x = -108; x <= 108; x += 12) {
+          for (let y = -60; y <= 60; y += 12) dot([x, y], 0.9, 0.22)
+        }
+        for (const sign of [-1, 1]) {
+          const ink = sign === 1 ? color : "#8ee8cd"
+          const points = curve(t => [224 * t - 112, -48 * Math.tanh((t - 0.5) * 7) * sign])
+          path(points, 0.08, 8, undefined, ink)
+          path(points, 0.92, 1.8, undefined, ink)
+          for (const i of [8, 33, 78, 105]) {
+            dot(points[i]!, 7, 0.14, ink)
+            dot(points[i]!, 2.8, 1, ink)
+          }
+        }
+      } else if (motif === "build") {
+        let previous: Point[] = []
+        for (const [i, count] of [2, 4, 5, 3, 1].entries()) {
+          const layer = Array.from(
+            { length: count },
+            (_, j): Point => [(i - 2) * 51, (j - (count - 1) / 2) * 29],
+          )
+          for (const p of layer) {
+            for (const q of previous) path([q, p], 0.32)
+            dot(p, 10, 0.12)
+            dot(p, 4.5)
+            dot(p, 2.3, 1, "#0e1919")
+          }
+          previous = layer
+        }
+      } else if (motif === "evaluate") {
+        for (let i = 0; i < 5; i++) {
+          const y = 52 - 26 * i
+          path(
+            [
+              [-104, y],
+              [104, y],
+            ],
+            0.18,
+          )
+        }
+        path(
+          [
+            [-104, 52],
+            [104, -52],
+          ],
+          0.75,
+          1.4,
+        )
+        for (let i = 0; i < 92; i++) {
+          const x = 2 * i - 91
+          const p: Point = [x, -x / 2 + 13 * sin(i * 2.3) + 11 * cos(i * 0.93)]
+          dot(p, 5, 0.08)
+          dot(p, 1.9, 0.9)
         }
       } else if (motif === "surface") {
         function project(u: number, v: number): Point {
@@ -117,6 +211,36 @@ export function SectionArt({ motif }: { motif: Motif }) {
           const p: Point = [64 * cos(a), 40 * sin(a)]
           dot(p, 5.8, 0.09)
           dot(p, 1.8, 0.95)
+        }
+      } else if (motif === "standards") {
+        for (let i = 3; i >= 0; i--) {
+          const y = 14 * i - 21
+          path(
+            [
+              [-90, y],
+              [0, y - 44],
+              [90, y],
+              [0, y + 44],
+              [-90, y],
+            ],
+            1 - i * 0.18,
+            1.4,
+            "#101a25",
+          )
+          dot([0, y + 44], 2.8)
+        }
+        for (let i = 0; i < 5; i++) {
+          const x = 9 * i - 52
+          const y = 4.4 * i - 21
+          const length = i === 4 ? 25 : 55
+          path(
+            [
+              [x, y],
+              [x + length, y - length * 0.49],
+            ],
+            0.88,
+            2,
+          )
         }
       } else if (motif === "tree") {
         const wide = width > height * 2.6

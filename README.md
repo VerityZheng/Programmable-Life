@@ -20,7 +20,7 @@ Programmable-Life connects a library of artificial intelligence concepts and met
 | &nbsp;&nbsp;[Programmable&#8209;Life](laboratory/programmable_life/) | |
 | &nbsp;&nbsp;[Carbon&nbsp;Laboratory](laboratory/carbon/) | |
 | &nbsp;&nbsp;[Silicon&nbsp;Laboratory](laboratory/silicon/) | |
-| [Library](library/) | Structured entries for artificial intelligence concepts and methods, with source references and links to ontology terms |
+| [Library](library/) | Artificial intelligence concepts and methods linked to ontology terms and published standards |
 
 ## Testing
 
@@ -38,17 +38,17 @@ uv run python -m uvicorn programmable_life.server:create_app --factory --host 12
 
 Keep the service running while you explore the two pages below. Press `Ctrl+C` in the terminal to stop it.
 
-### Library
-
-Open the [Library](http://127.0.0.1:8000/library). Under **Knowledge**, browse General or Biological. Under **Reference**, open Ontology. Press `Ctrl+K` to search for [Rectified Linear Unit (ReLU)](http://127.0.0.1:8000/library/relu) by name or abbreviation.
-
-![Library homepage with General and Biological under Knowledge and Ontology under Reference](frontend/screenshots/library.png)
-
 ### Laboratory
 
-Open the [Laboratory](http://127.0.0.1:8000/laboratory) and select [Silicon Laboratory](http://127.0.0.1:8000/laboratory/silicon) to compare outputs, build a computational graph, or evaluate a composition. Programmable-Life and Carbon Laboratory are reserved for future use.
+Open the [Laboratory](http://127.0.0.1:8000/laboratory) and select [Silicon Laboratory](http://127.0.0.1:8000/laboratory/silicon). Choose **Compare** or **Build**. Select components from the Library or choose **Load example**. **Evaluate** is reserved for future use.
 
 ![Laboratory homepage with Programmable-Life, Carbon Laboratory, and Silicon Laboratory](frontend/screenshots/laboratory.png)
+
+### Library
+
+Open the [Library](http://127.0.0.1:8000/library). Under **Knowledge**, browse General or Biological. Hardware and Systems is reserved for future use. Under **Reference**, browse Ontology or Standards. Press `Ctrl+K` to find [Rectified Linear Unit (ReLU)](http://127.0.0.1:8000/library/relu) or [ISO/IEC 22989:2022](http://127.0.0.1:8000/library/standards/iso-iec-22989-2022).
+
+![Library homepage with General, Biological, and Hardware and Systems under Knowledge, and Ontology and Standards under Reference](frontend/screenshots/library.png)
 
 ### Run automated tests
 

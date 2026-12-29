@@ -21,7 +21,7 @@
   top: calc(100% - 3px);
   left: -12px;
   z-index: 4;
-  width: 208px;
+  width: 228px;
   max-height: calc(100dvh - 100px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -72,21 +72,30 @@
   background: var(--tone);
 }
 .surface,
+.compare,
 .orbit {
   --tone: var(--rose);
 }
 .cell,
+.build,
 .carbon {
   --tone: var(--mint);
 }
 .tree,
+.evaluate,
 .chip {
   --tone: #a6b4ff;
+}
+.hardware {
+  --tone: #fac387;
+}
+.standards {
+  --tone: #82d5fa;
 }
 .lab-hero h1 {
   margin-bottom: 0;
 }
-.lab-back {
+.section-back {
   color: #b2bdc3;
   display: inline-flex;
   align-items: center;
@@ -94,12 +103,28 @@
   font-size: 14px;
   margin-bottom: 20px;
 }
-.lab-back:hover {
+.section-back:hover {
   color: var(--mint);
   text-decoration: none;
 }
-.lab-back .icon {
+.section-back .icon {
   width: 16px;
+}
+.silicon-heading {
+  margin: 12px 0 34px;
+}
+.component-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  color: var(--mint);
+  background: #132521;
+  border: 1px solid #285047;
+  border-radius: 8px;
+}
+.component-chip .icon {
+  width: 15px;
 }
 
 /* Section pages */
@@ -199,16 +224,6 @@
 .library-list h2 .icon {
   color: #a6b4ff;
 }
-.library-cards .section-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.library-sections .section-card {
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 15px clamp(22px, 2.5vw, 34px);
-}
 .library-sections .section-card > div {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -216,19 +231,27 @@
 .library-sections .section-name {
   margin: 0 0 8px;
 }
-.library-sections .section-art {
-  width: 47%;
-  height: clamp(118px, 11vw, 145px);
-  flex: none;
-}
-.library-sections .section-card > div {
-  min-width: 0;
+@media (min-width: 761px) {
+  .library-cards .section-card {
+    padding-block: 15px 22px;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+  .library-cards .section-art {
+    height: clamp(90px, 9vw, 124px);
+  }
+  .library-cards .section-name {
+    font-size: clamp(18px, 2vw, 26px);
+    text-wrap: balance;
+  }
 }
 .library-list .section-grid {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .library-list .section-card {
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 10px;
   padding: 12px 68px 12px clamp(18px, 2.5vw, 32px);
   border: 0;
   border-left: 3px solid var(--tone);
@@ -240,7 +263,7 @@
 }
 .library-list .section-name {
   font-size: clamp(20px, 1.75vw, 24px);
-  color: #dbe0ff;
+  color: color-mix(in srgb, var(--tone) 42%, white);
 }
 .library-list .section-card > .icon {
   top: calc(50% - 12px);
@@ -253,8 +276,9 @@
   transform: translateX(3px);
 }
 .library-list .section-art {
-  width: 46%;
+  width: 34%;
   height: clamp(88px, 7.8vw, 108px);
+  flex: none;
 }
 .reserved {
   text-align: center;
@@ -332,13 +356,14 @@
 }
 
 @media (max-width: 920px) {
-  .library-cards .section-card {
-    padding-inline: 20px;
+  .workspace:last-child .workspace-menu {
+    left: auto;
+    right: -12px;
   }
   .section-card {
     padding: 16px 16px 22px;
   }
-  .section-card .section-name {
+  nav.section-grid .section-name {
     margin-top: 18px;
   }
   .section-card p {
@@ -350,15 +375,9 @@
   }
 }
 @media (max-width: 760px) {
-  .library-cards .section-card {
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    padding: 18px 16px;
-  }
-  .library-cards .section-card .section-art {
-    width: 100%;
-    height: clamp(85px, 20vw, 126px);
+  .library-list .section-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
   .library-list .section-art {
     width: 38%;
@@ -386,16 +405,15 @@
     margin: 0 0 5px;
     font-size: 22px;
   }
+  .library-cards .section-name {
+    text-wrap: balance;
+  }
   .section-card p {
     font-size: 14px;
   }
   .section-card > .icon {
     top: 14px;
     right: 14px;
-  }
-  .workspace:last-child .workspace-menu {
-    left: auto;
-    right: 0;
   }
   .lab-hero {
     min-height: 151px;
@@ -436,9 +454,6 @@
 @media (max-width: 480px) {
   .library-sections h2 {
     margin-bottom: 12px;
-  }
-  .library-cards .section-card {
-    padding: 16px clamp(12px, 3.6vw, 16px);
   }
   .library-sections .section-name {
     margin-bottom: 5px;
@@ -491,7 +506,7 @@
     font-size: clamp(33px, 9.5vw, 43px);
   }
   .workspace-menu {
-    width: 196px;
+    width: 218px;
   }
   .workspace-menu a {
     min-height: 44px;

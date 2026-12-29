@@ -399,6 +399,15 @@ output {
   min-height: 80px;
   padding: 16px 0;
 }
+.empty-comparison {
+  padding: clamp(56px, 12vh, 140px) 0;
+  text-align: center;
+  color: var(--muted);
+}
+.empty-comparison .row {
+  justify-content: center;
+  margin-top: 22px;
+}
 .reference {
   color: #c4c8ce;
   font-size: 14px;
@@ -524,6 +533,9 @@ select {
   color: var(--muted);
   background: #000;
   min-height: 40px;
+}
+.append:only-child {
+  margin-inline: auto;
 }
 .probe {
   border: 0;

@@ -1,52 +1,79 @@
-import { useState } from "react"
-import { type Page, type Plans, type Summary, useRequest } from "../client"
-import { LabPath } from "../components/Sections"
+import { useEffect, useState } from "react"
+import { type Entry, type Plans, type Summary, useRequest } from "../client"
+import { BackLink, Reserved, silicon, SiliconHome, siliconTools } from "../components/Sections"
+import { go } from "../library/navigation"
 import { usePlotWidth } from "../visualization/FunctionCurve"
 import { Build } from "./Build"
 import { Compare } from "./Compare"
-import { Evaluate } from "./Evaluate"
 import type { Draft } from "./useComposition"
 
-export const modes = ["Compare", "Build", "Evaluate"] as const
-type Mode = (typeof modes)[number]
-
 type Props = {
-  selected?: Summary[]
-  onSelect: (items: Summary[]) => void
-  mode?: Mode
-  onMode: (mode: Mode) => void
+  home: boolean
+  tool?: (typeof siliconTools)[number]
+  componentId: string | null
 }
 
-export function Laboratory({ selected, onSelect, mode, onMode }: Props) {
+export function Laboratory({ home, tool, componentId }: Props) {
+  const [selection, select] = useState<Summary[]>([])
   const [draft, edit] = useState<Draft>()
   const { width, measure } = usePlotWidth()
-  const { data: plans, error } = useRequest<Plans>(mode ? "laboratory" : null)
-  const initial = useRequest<Page>(
-    mode === "Compare" && !selected ? "library?runnable=true&limit=1" : null,
+  const reserved = tool?.name === "Evaluate"
+  const { data: plans, error } = useRequest<Plans>(tool && !reserved ? "laboratory" : null)
+  const { data: component, error: unavailable } = useRequest<Entry>(
+    componentId && !reserved ? "library/" + encodeURIComponent(componentId) : null,
   )
 
-  if (!mode) return null
-  if (error || initial.error) return <p role="alert">{error ?? initial.error}</p>
-  if (!plans) return <p role="status">Loading laboratory…</p>
-  const comparison = selected ?? initial.data?.items
+  // Consume a Library selection once, after the user chooses a tool.
+  useEffect(() => {
+    if (!component?.runnable || !tool) return
+    if (tool.name === "Compare") select([component])
+    else
+      edit(current => {
+        if (!current?.nodes.length) {
+          return {
+            nodes: [{ identifier: "layer_1", operator: component.identifier, input: "input" }],
+            extras: [component],
+          }
+        }
+        if (current.extras.some(item => item.identifier === component.identifier)) return current
+        return { ...current, extras: [...current.extras, component] }
+      })
+    go(tool.href, true)
+  }, [component, tool])
+
+  if (!home && !tool) return null
+  if (reserved) return <Reserved section={tool} parent={silicon} />
+  if (error || unavailable || (component && !component.runnable)) {
+    return (
+      <>
+        <BackLink href={tool ? silicon : "/laboratory"} />
+        <p role="alert">{error ?? "This component is unavailable."}</p>
+      </>
+    )
+  }
+  if (componentId && !component) return <p role="status">Loading component…</p>
+  if (!tool) return <SiliconHome component={component} />
+  if (!plans || component) {
+    return <p role="status">Loading laboratory…</p>
+  }
+
   return (
     <section ref={measure} className="laboratory">
-      <LabPath />
+      <BackLink href={silicon} />
       <header className="lab-heading row spread wrap">
-        <h1>Silicon Laboratory</h1>
+        <h1>{tool.name}</h1>
         <nav className="row switch" aria-label="Laboratory tools">
-          {modes.map(name => (
-            <button key={name} aria-pressed={name === mode} onClick={() => onMode(name)}>
+          {siliconTools.map(({ name, href }) => (
+            <button key={name} aria-pressed={name === tool.name} onClick={() => go(href)}>
               {name}
             </button>
           ))}
         </nav>
       </header>
-      {mode === "Compare" && comparison && (
-        <Compare width={width} plans={plans} items={comparison} onChange={onSelect} />
+      {tool.name === "Compare" && (
+        <Compare width={width} plans={plans} items={selection} onChange={select} />
       )}
-      {mode === "Build" && <Build width={width} plans={plans} draft={draft} onChange={edit} />}
-      {mode === "Evaluate" && <Evaluate plans={plans} />}
+      {tool.name === "Build" && <Build width={width} plans={plans} draft={draft} onChange={edit} />}
     </section>
   )
 }

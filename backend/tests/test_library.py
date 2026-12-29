@@ -32,6 +32,33 @@ class LibraryTests(unittest.TestCase):
                 ids = [item.identifier for item in library.search(query).items]
                 self.assertIn(relu.identifier, ids)
 
+    def test_category_is_separate_from_its_entries(self):
+        library = Library.load(ROOT / "library")
+        category = library.catalog().categories[
+            "general/foundations/operators/activation_functions"
+        ]
+        self.assertEqual(category.ontology_kind, "subset")
+        self.assertEqual(category.ontology, "aio:ActivationFunctionSubset")
+        standard = library.standards[category.reference.source]
+        self.assertEqual(standard.designation, "ISO/IEC 22989:2022")
+        self.assertEqual(category.reference.locator, "3.4.1")
+        self.assertTrue(category.reference.url.endswith(":term:3.4.1"))
+        self.assertNotIn(standard.identifier, library.ontologies)
+        self.assertFalse(library.search("22989").items)
+        self.assertFalse(library.search("ActivationFunctionSubset").items)
+
+    def test_category_requires_a_level_four_knowledge_folder(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("general/a/b", "general/a/b/c/d", "ontology/a/b/c", "standards/a/b/c"):
+                with self.subTest(name=name):
+                    path = root / name / "_category.json"
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("{}", encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "level-four"):
+                        Library.load(root)
+                    path.unlink()
+
     def test_curve_breakpoints(self):
         curve = entry("curve", "Curve").model_dump()
         curve["breakpoints"] = [-0.75, 0, 2.5]

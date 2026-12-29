@@ -2,6 +2,8 @@ import { useState } from "react"
 import { type Plans, type Run, type Summary, useRequest } from "../client"
 import { Icon } from "../components/Icon"
 import { ComponentSearch } from "../components/ComponentSearch"
+import { silicon } from "../components/Sections"
+import { go } from "../library/navigation"
 import { colorAt } from "../visualization/colors"
 import { FunctionCurve } from "../visualization/FunctionCurve"
 import { sampleInputs } from "../visualization/scale"
@@ -13,13 +15,19 @@ type Props = {
   onChange: (items: Summary[]) => void
 }
 
+function outputNode(plans: Plans, plan: Plans["comparison"][string]) {
+  const [input, output] = plan.outputs
+  if (input !== "input") return
+  return plans.composition[plan.graph]?.nodes.find(
+    node => node.identifier === output && node.input === input,
+  )
+}
+
 function comparisonRequest(plans: Plans, items: Summary[], values: number[]) {
   if (items.length === 1) {
     for (const [key, plan] of Object.entries(plans.comparison)) {
-      const [source, output] = plan.outputs
-      const graph = plans.composition[plan.graph]
-      const node = graph?.nodes.find(n => n.identifier === output)
-      if (source === "input" && node?.input === source && node.operator === items[0]!.identifier) {
+      const node = outputNode(plans, plan)
+      if (node?.operator === items[0]!.identifier) {
         return {
           path: "laboratory/comparison/" + key,
           body: { values },
@@ -44,6 +52,8 @@ function comparisonRequest(plans: Plans, items: Summary[], values: number[]) {
 export function Compare({ width, plans, items, onChange }: Props) {
   const [selecting, select] = useState(false)
   const [reference, showReference] = useState(true)
+  const example = Object.values(plans.comparison)[0]
+  const operator = example && outputNode(plans, example)?.operator
   const inputs = items.length
     ? sampleInputs(
         width,
@@ -66,24 +76,31 @@ export function Compare({ width, plans, items, onChange }: Props) {
   }
   return (
     <>
-      <div className="workspace-actions row spread wrap">
-        <label className="reference">
-          <input type="checkbox" checked={reference} onChange={() => showReference(!reference)} />
-          Show input
-        </label>
-        <button className="primary" onClick={() => select(true)}>
-          <Icon name="layers" />
-          Select
-        </button>
+      <div className={items.length ? "workspace-actions row spread wrap" : "empty-comparison"}>
+        {items.length ? (
+          <label className="reference">
+            <input type="checkbox" checked={reference} onChange={() => showReference(!reference)} />
+            Show input
+          </label>
+        ) : (
+          <p>Choose one or more components from the Library.</p>
+        )}
+        <div className="row wrap">
+          <button className="primary" onClick={() => select(true)}>
+            <Icon name="layers" />
+            Select components
+          </button>
+          {!items.length && operator && (
+            <button onClick={() => go(silicon + "/compare?component=" + operator, true)}>
+              Load example
+            </button>
+          )}
+        </div>
       </div>
       {error && <p role="alert">{error}</p>}
-      {!items.length && (
-        <p role="status">Select a component to compare its output with the input.</p>
-      )}
       {plots.length > 0 && <FunctionCurve inputs={inputs} plots={plots} />}
       {selecting && (
         <ComponentSearch
-          title="Select"
           selected={items}
           maxSelection={plans.limits.max_nodes}
           onClose={() => select(false)}

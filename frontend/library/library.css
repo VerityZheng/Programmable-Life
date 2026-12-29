@@ -254,7 +254,8 @@ main.browsing {
   --accent: var(--rose);
 }
 .source-card,
-.detail.ontology {
+.detail.ontology,
+.detail.standard {
   --accent: var(--mint);
 }
 .type-line,
@@ -341,6 +342,35 @@ main.browsing {
 .trail a:hover {
   color: var(--mint);
 }
+.category-intro {
+  margin-top: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.category-intro h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  letter-spacing: -0.04em;
+}
+.category-intro p {
+  margin: 10px 0 15px;
+  max-width: 68ch;
+  color: #c8d0d6;
+  line-height: 1.65;
+}
+.category-intro a {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.category-intro p a {
+  margin-left: 4px;
+  white-space: nowrap;
+}
+.category-intro .icon {
+  width: 13px;
+  height: 13px;
+  margin-left: 3px;
+  vertical-align: middle;
+}
 .subfolders {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
@@ -399,7 +429,18 @@ main.browsing {
   align-items: center;
   gap: 8px;
 }
-/* Entry and ontology pages */
+/* Entries and reference sources */
+.detail.standard h1 {
+  font-size: clamp(25px, 2.7vw, 36px);
+  max-width: 35ch;
+  text-wrap: balance;
+}
+.standard .related .definition {
+  margin: 10px 0 16px;
+}
+.standard .related > div + div {
+  margin-top: 24px;
+}
 .detail h1 {
   font-size: clamp(32px, 3.5vw, 46px);
 }
