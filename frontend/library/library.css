@@ -353,17 +353,18 @@ main.browsing {
 }
 .category-intro p {
   margin: 10px 0 15px;
-  max-width: 68ch;
   color: #c8d0d6;
   line-height: 1.65;
 }
+.category-intro small {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--muted);
+}
+.category-intro small,
 .category-intro a {
   font-size: 13px;
   overflow-wrap: anywhere;
-}
-.category-intro p a {
-  margin-left: 4px;
-  white-space: nowrap;
 }
 .category-intro .icon {
   width: 13px;

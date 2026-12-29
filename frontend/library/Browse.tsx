@@ -222,24 +222,28 @@ export function Browse({ catalog, category, query }: BrowserProps) {
                     <section className="category-intro">
                       <h2>{heading(category)}</h2>
                       <p>
-                        {description.definition}{" "}
-                        <span translate="no">
-                          {citation && isStandard(citation) ? (
-                            <Link
-                              href={
-                                linkFor(citation) +
-                                "?clause=" +
-                                encodeURIComponent(description.reference.locator)
-                              }
-                            >
-                              {citation.designation}, {description.reference.locator}
-                            </Link>
-                          ) : (
-                            <External href={description.reference.url}>
-                              {citation ? shortName(citation) : description.reference.name}
-                            </External>
-                          )}
-                        </span>
+                        “{description.definition}”{" "}
+                        <small>
+                          Quoted from{" "}
+                          <span translate="no">
+                            {citation && isStandard(citation) ? (
+                              <Link
+                                href={
+                                  linkFor(citation) +
+                                  "?clause=" +
+                                  encodeURIComponent(description.reference.locator)
+                                }
+                              >
+                                {citation.designation}, {description.reference.locator}
+                              </Link>
+                            ) : (
+                              <External href={description.reference.url}>
+                                {citation ? shortName(citation) : description.reference.name}
+                              </External>
+                            )}
+                          </span>
+                          .
+                        </small>
                       </p>
                       <span translate="no">
                         <External href={description.ontology_url}>{description.ontology}</External>
