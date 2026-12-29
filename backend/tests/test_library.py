@@ -7,11 +7,88 @@ from programmable_life.library import Entry, Library
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def entry(identifier: str, name: str) -> Entry:
-    return Entry(identifier=identifier, name=name, display_name=name, definition="Test entry")
+def entry(identifier: str, name: str, **fields) -> Entry:
+    fields.setdefault("display_name", name)
+    fields.setdefault("definition", "Test entry")
+    return Entry(identifier=identifier, name=name, **fields)
 
 
 class LibraryTests(unittest.TestCase):
+    def test_terms_match_full_names_aliases_abbreviations_and_ontology_ids(self):
+        original = Library.load(ROOT / "library")
+        relu = original.entries["rectified_linear_unit"]
+        example = entry(
+            "example",
+            "Example",
+            definition="Rectified  Linear Unit, ReLU Function, ＲｅＬＵ and aio:ReLUFunction.",
+            input="ReLU2 and preReLU",
+            output="Rectifier",
+            formula="ReLU(x)",
+        )
+        library = Library([example, relu], original.ontologies.values())
+        mentions = library.links["example"].mentions
+        self.assertEqual(list(mentions), ["definition"])
+        self.assertEqual(
+            [example.definition[m.start : m.end] for m in mentions["definition"]],
+            ["Rectified  Linear Unit", "ReLU Function", "ＲｅＬＵ", "aio:ReLUFunction"],
+        )
+        self.assertFalse(library.links[relu.identifier].mentions)
+        self.assertEqual(library.links[relu.identifier].referenced_by, ["example"])
+        self.assertEqual(
+            library.search("aio:ReLUFunction").items[0].identifier, relu.identifier
+        )
+
+    def test_longest_names_take_precedence_and_leave_text_intact(self):
+        example = entry(
+            "example",
+            "Example",
+            definition="🧮 Sparse tensor, tensor, TensorFlow, 张量变换。",
+            parameters=["tensor"],
+            hyperparameters=["Tensor"],
+            properties=["Tensor."],
+        )
+        library = Library(
+            [
+                entry("tensor", "Tensor", aliases=["张量"]),
+                entry("sparse", "Sparse Tensor"),
+                example,
+            ]
+        )
+        mentions = library.links["example"].mentions
+        self.assertEqual(
+            [(example.definition[m.start : m.end], m.target) for m in mentions["definition"]],
+            [("Sparse tensor", "sparse"), ("tensor", "tensor"), ("张量", "tensor")],
+        )
+        for field in ("properties.0", "parameters.0", "hyperparameters.0"):
+            self.assertEqual(mentions[field][0].target, "tensor")
+        self.assertEqual(library.links["tensor"].referenced_by, ["example"])
+
+    def test_ambiguous_terms_require_an_explicit_choice(self):
+        terms = [
+            entry("first", "First", aliases=["ABC"]),
+            entry("second", "Second", aliases=["ABC"]),
+        ]
+        example = entry("example", "Example", input="ABC")
+        links = Library([*terms, example]).links
+        self.assertFalse(links["example"].mentions)
+        self.assertEqual(links["example"].ambiguous_terms, {"ABC": ["first", "second"]})
+        selected = entry("example", "Example", input="ABC", term_overrides={"ABC": "second"})
+        links = Library([*terms, selected]).links
+        self.assertEqual(links["example"].mentions["input"][0].target, "second")
+        self.assertEqual(links["second"].referenced_by, ["example"])
+        self.assertFalse(links["first"].referenced_by)
+        suppressed = entry("other", "Other", input="ABC", term_overrides={"ABC": None})
+        links = Library([*terms, suppressed]).links
+        self.assertFalse(links["other"].ambiguous_terms)
+        self.assertFalse(links["other"].mentions)
+        with self.assertRaisesRegex(ValueError, "Invalid term override"):
+            Library(
+                [
+                    *terms,
+                    entry("example", "Example", input="ABC", term_overrides={"ABC": "missing"}),
+                ]
+            )
+
     def test_rectifier_identity_and_search(self):
         library = Library.load(ROOT / "library")
         relu = library.entries["rectified_linear_unit"]

@@ -14,7 +14,9 @@ The browser interface connects the Library and the Silicon Laboratory through a 
 
 ## Navigation
 
-Open `/library` to browse knowledge entries, ontologies, and standards. Press `Ctrl+K` to search by name, abbreviation, standard number, alias, or keyword. Use **Copy link** on an entry or reference page to save its address. A local address works only while the service is running on that computer.
+Open `/library` to browse knowledge entries, ontologies, and standards. Press `Ctrl+K` to search by name, abbreviation, ontology identifier, standard number, alias, or keyword. Use **Copy link** on an entry or reference page to save its address. A local address works only while the service is running on that computer.
+
+Follow an underlined term to open its Library entry. Expand **Referenced by** to see which entries mention it. This section appears only when at least one entry links to the current one.
 
 Open `/laboratory` to choose a workspace. The arrow beside Library or Laboratory in the header opens its section menu.
 

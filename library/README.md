@@ -24,6 +24,14 @@ For a function curve, `breakpoints` records input values where the function chan
 
 An optional `resource_cost` describes a reference implementation under explicit assumptions. Formulas use the symbols defined in the entry. Logical traffic counts the total bytes read and written. Auxiliary space excludes inputs, outputs, and saved tensors. Device measurements belong in the Laboratory.
 
+## Cross-references
+
+Reload the Library page after adding, editing, or removing an entry. The service rebuilds links in memory without rewriting any records. **Referenced by** lists each referring entry once.
+
+The index matches full names, short forms, aliases, and ontology identifiers in definitions, inputs, outputs, parameters, hyperparameters, properties, and resource descriptions. It favors the longest complete match and skips self-links. Use aliases for equivalent forms such as plurals. Keywords are for search only.
+
+Ambiguous terms stay plain. The entry API lists their candidates in `links.ambiguous_terms`. To resolve one, set `term_overrides` on the referring entry, using the exact text as the key and the chosen entry identifier as the value. Use `null` to leave a term unlinked.
+
 ## Reference sources
 
 Check the [Artificial Intelligence Ontology (AIO)](ontology/computing/artificial_intelligence_ontology.json) first. When AIO provides a grouping without a definition, keep its identifier and cite a matching definition from a published standard or another ontology. Leave unmatched concepts unmapped.

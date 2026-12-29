@@ -19,6 +19,7 @@ import {
   type Item,
   type Source,
 } from "./catalog"
+import { Backlinks, type EntryLinks, useEntryLinks } from "./EntryLinks"
 import { CopyAddress, Crumbs, go, Link } from "./navigation"
 
 export function EntryName({ item }: { item: Item }) {
@@ -43,7 +44,7 @@ export function External({ href, children }: { href: string; children: string })
   )
 }
 
-export function QuotedDefinition({ text, children }: { text: string; children: ReactNode }) {
+export function QuotedDefinition({ text, children }: { text: ReactNode; children: ReactNode }) {
   return (
     <p className="definition quoted">
       “{text}”{" "}
@@ -155,7 +156,15 @@ export function SourcePage({
   )
 }
 
-function ResourceDetails({ entry, catalog }: { entry: Entry; catalog: Catalog }) {
+function ResourceDetails({
+  entry,
+  catalog,
+  links,
+}: {
+  entry: Entry
+  catalog: Catalog
+  links: EntryLinks
+}) {
   const cost = entry.resource_cost
   if (!cost) return null
   const metrics = [
@@ -173,12 +182,12 @@ function ResourceDetails({ entry, catalog }: { entry: Entry; catalog: Catalog })
       </summary>
       <div className="cost-layout">
         <div>
-          <p>{cost.scope}</p>
+          <p>{links.text("resource_cost.scope", cost.scope)}</p>
           <dl>
             {Object.entries(cost.symbols).map(([symbol, label]) => (
               <div key={symbol}>
                 <dt>{symbol}</dt>
-                <dd>{label}</dd>
+                <dd>{links.text("resource_cost.symbols." + symbol, label)}</dd>
               </div>
             ))}
           </dl>
@@ -243,10 +252,12 @@ function EntryDetails({
   entry,
   record,
   catalog,
+  links,
 }: {
   entry: Entry
   record: string
   catalog: Catalog
+  links: EntryLinks
 }) {
   return (
     <div className="metadata">
@@ -254,22 +265,22 @@ function EntryDetails({
         {entry.input && (
           <div>
             <dt>Input</dt>
-            <dd>{entry.input}</dd>
+            <dd>{links.text("input", entry.input)}</dd>
           </div>
         )}
         {entry.output && (
           <div>
             <dt>Output</dt>
-            <dd>{entry.output}</dd>
+            <dd>{links.text("output", entry.output)}</dd>
           </div>
         )}
         <div>
           <dt>Parameters</dt>
-          <dd>{entry.parameters.join(", ") || "None"}</dd>
+          <dd>{links.list("parameters", entry.parameters)}</dd>
         </div>
         <div>
           <dt>Hyperparameters</dt>
-          <dd>{entry.hyperparameters.join(", ") || "None"}</dd>
+          <dd>{links.list("hyperparameters", entry.hyperparameters)}</dd>
         </div>
       </dl>
       {entry.properties.length > 0 && (
@@ -277,12 +288,13 @@ function EntryDetails({
           <summary>
             Mathematical properties <Icon name="down" />
           </summary>
-          {entry.properties.map(property => (
-            <p key={property}>{property}</p>
+          {entry.properties.map((property, i) => (
+            <p key={i}>{links.text("properties." + i, property)}</p>
           ))}
         </details>
       )}
-      <ResourceDetails entry={entry} catalog={catalog} />
+      <ResourceDetails entry={entry} catalog={catalog} links={links} />
+      <Backlinks entries={links.referencedBy} />
       <details>
         <summary>
           Record and code <Icon name="down" />
@@ -311,6 +323,8 @@ export function Library({ item, catalog }: { item: EntryCard; catalog: Catalog }
   const folder = item.category.join("/")
   const record = repo + "/blob/main/library/" + folder + "/" + item.identifier + ".json"
   const source = entry?.references.find(reference => reference.field === "definition")
+  const links = useEntryLinks(entry, catalog)
+  const definition = links.text("definition", entry?.definition ?? item.definition ?? "")
 
   return (
     <article ref={measure} className="library detail">
@@ -339,11 +353,11 @@ export function Library({ item, catalog }: { item: EntryCard; catalog: Catalog }
         </div>
       </div>
       {source && item.definition ? (
-        <QuotedDefinition text={item.definition}>
+        <QuotedDefinition text={definition}>
           <External href={source.url}>{source.name}</External>
         </QuotedDefinition>
       ) : (
-        <p className="definition">{item.definition}</p>
+        <p className="definition">{definition}</p>
       )}
       {error && <p role="alert">{error}</p>}
       {result.error && <p role="alert">{result.error}</p>}
@@ -361,7 +375,7 @@ export function Library({ item, catalog }: { item: EntryCard; catalog: Catalog }
         />
       )}
       {entry && !visual && entry.formula && <p className="formula">{entry.formula}</p>}
-      {entry && <EntryDetails entry={entry} record={record} catalog={catalog} />}
+      {entry && <EntryDetails entry={entry} record={record} catalog={catalog} links={links} />}
     </article>
   )
 }

@@ -91,7 +91,8 @@ export function filterItems(items: Item[], category: string, query: string) {
       const path = item.category.join("/")
       if (!term) return !category || path === category || path.startsWith(category + "/")
       const fields = [item.name, shortName(item), path, item.definition ?? "", ...item.keywords]
-      if (!isSource(item)) fields.push(item.identifier, ...item.aliases, item.formula ?? "")
+      if (!isSource(item))
+        fields.push(item.identifier, ...item.aliases, item.ontology ?? "", item.formula ?? "")
       const targets = fields.map(normalize)
       return words.length > 0 && words.every(word => targets.some(value => value.includes(word)))
     })

@@ -1,6 +1,7 @@
+import json
 import unittest
 from pathlib import Path
-from shutil import copytree
+from shutil import copyfile, copytree
 from tempfile import TemporaryDirectory
 
 import httpx
@@ -52,6 +53,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("properties", card)
         self.assertNotIn("references", card)
         self.assertNotIn("resource_cost", card)
+        self.assertNotIn("links", card)
         prefix = card["ontology"].split(":")[0]
         source = next(item for item in catalog["items"] if item.get("prefix") == prefix)
         self.assertEqual(source["category"], ["ontology", "computing"])
@@ -62,6 +64,51 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(
                 card["identifier"], [item["identifier"] for item in response.json()["items"]]
             )
+
+    async def test_browse_reindexes_existing_entries_without_rewriting_them(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            library = root / "library"
+            for name in ("ontology", "standards"):
+                copytree(ROOT / "library" / name, library / name)
+            general = library / "general"
+            general.mkdir()
+            source = next((ROOT / "library").rglob("rectified_linear_unit.json"))
+            relu = copyfile(source, general / source.name)
+            before = relu.read_bytes()
+            tensor = general / "tensor.json"
+            url = "/api/library/rectified_linear_unit"
+            transport = httpx.ASGITransport(app=create_app(root))
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                self.assertFalse((await client.get(url)).json()["links"]["mentions"])
+                record = {
+                    "identifier": "tensor",
+                    "name": "Tensor",
+                    "display_name": "Tensor",
+                    "aliases": ["tensors"],
+                    "definition": "A test entry.",
+                }
+                tensor.write_text(json.dumps(record), encoding="utf-8")
+                self.assertEqual((await client.get("/api/browse")).status_code, 200)
+                links = (await client.get(url)).json()["links"]
+                for field in (
+                    "definition",
+                    "input",
+                    "output",
+                    "resource_cost.scope",
+                    "resource_cost.symbols.n",
+                ):
+                    self.assertEqual(links["mentions"][field][0]["target"], "tensor")
+                target = (await client.get("/api/library/tensor")).json()
+                self.assertEqual(target["links"]["referenced_by"], ["rectified_linear_unit"])
+
+                tensor.write_text("{", encoding="utf-8")
+                self.assertEqual((await client.get("/api/browse")).status_code, 503)
+                self.assertEqual((await client.get(url)).json()["links"], links)
+                tensor.unlink()
+                self.assertEqual((await client.get("/api/browse")).status_code, 200)
+                self.assertFalse((await client.get(url)).json()["links"]["mentions"])
+                self.assertEqual(relu.read_bytes(), before)
 
     async def test_resource_standard_links_back_to_the_entry(self):
         catalog = (await self.client.get("/api/browse")).json()

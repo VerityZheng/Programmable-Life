@@ -2,6 +2,7 @@
 
 from os import environ
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Query
@@ -21,11 +22,27 @@ class Experiment(Sample):
     graph: Graph
 
 
+def _revision(root: Path) -> dict[Path, tuple[int, int]]:
+    files = {}
+    for path in root.rglob("*.json"):
+        if not any(part.startswith(".") for part in path.relative_to(root).parts):
+            stat = path.stat()
+            files[path] = stat.st_mtime_ns, stat.st_size
+    return files
+
+
+class _Snapshot:
+    def __init__(self, root: Path):
+        self.library = Library.load(root / "library")
+        self.laboratory = Laboratory.load(root / "laboratory" / "silicon", self.library)
+        self.catalog = self.library.catalog()
+
+
 def create_app(root: Path | None = None) -> FastAPI:
     directory = root or Path(environ.get("PROGRAMMABLE_LIFE_ROOT", ".")).resolve()
-    library = Library.load(directory / "library")
-    laboratory = Laboratory.load(directory / "laboratory" / "silicon", library)
-    catalog = library.catalog()
+    revision = _revision(directory / "library")
+    current = _Snapshot(directory)
+    refresh = Lock()
     app = FastAPI(title="Programmable-Life", docs_url=None, redoc_url=None)
 
     @app.exception_handler(RequestValidationError)
@@ -36,7 +53,17 @@ def create_app(root: Path | None = None) -> FastAPI:
 
     @app.get("/api/browse")
     def browse() -> Catalog:
-        return catalog
+        nonlocal current, revision
+        # Refresh the entire index on page load, never on each search or animation frame.
+        with refresh:
+            try:
+                latest = _revision(directory / "library")
+                if latest != revision:
+                    current = _Snapshot(directory)
+                    revision = latest
+            except (OSError, ValueError) as error:
+                raise HTTPException(503, "Unable to reload the Library.") from error
+            return current.catalog
 
     @app.get("/api/library")
     def search(
@@ -45,18 +72,23 @@ def create_app(root: Path | None = None) -> FastAPI:
         limit: Annotated[int, Query(ge=1, le=64)] = 24,
         runnable: bool = False,
     ) -> Page:
-        return library.search(query, offset, limit, set(OPERATORS) if runnable else None)
+        return current.library.search(
+            query, offset, limit, set(OPERATORS) if runnable else None
+        )
 
     @app.get("/api/library/{identifier}")
     def entry(identifier: str) -> dict:
+        snapshot = current
+        library = snapshot.library
         item = library.entries.get(identifier)
         if item is None:
             raise HTTPException(404, "Unknown Library entry")
         source = library.ontologies[item.ontology.split(":")[0]] if item.ontology else None
         return {
             **item.model_dump(),
+            "links": library.links[identifier],
             "ontology_source": source,
-            "max_values": laboratory.limits.max_values,
+            "max_values": snapshot.laboratory.limits.max_values,
             "runnable": identifier in OPERATORS,
         }
 
@@ -68,7 +100,7 @@ def create_app(root: Path | None = None) -> FastAPI:
 
     @app.get("/api/laboratory")
     def plans() -> Laboratory:
-        return laboratory
+        return current.laboratory
 
     @app.post("/api/laboratory/execute")
     def run_graph(request: Experiment) -> dict:
@@ -81,7 +113,7 @@ def create_app(root: Path | None = None) -> FastAPI:
         sample: Sample,
     ) -> dict:
         try:
-            return laboratory.run(module, name, sample.values)
+            return current.laboratory.run(module, name, sample.values)
         except KeyError as error:
             raise HTTPException(404, "Unknown laboratory plan") from error
 

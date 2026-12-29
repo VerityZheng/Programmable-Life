@@ -27,7 +27,13 @@ type EntryReference = {
   name: string
   url: string
 }
+type Mention = { start: number; end: number; target: string }
 export type Entry = Summary & {
+  links: {
+    mentions: Record<string, Mention[]>
+    referenced_by: string[]
+    ambiguous_terms: Record<string, string[]>
+  }
   resource_cost: ResourceCost | null
   max_values: number
   category: string[]

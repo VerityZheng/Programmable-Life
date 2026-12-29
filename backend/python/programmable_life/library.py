@@ -1,4 +1,4 @@
-"""Read the versioned Library once and keep its searchable names in memory."""
+"""Load the versioned Library and build its search and cross-reference indexes."""
 
 from collections.abc import Iterable
 from itertools import islice
@@ -13,6 +13,8 @@ from pydantic import (
     FiniteFloat,
     StringConstraints,
 )
+
+from .term_index import build_index
 
 Identifier = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,79}$")]
 Link = Annotated[str, StringConstraints(pattern=r"^https://[^\s]+$")]
@@ -113,6 +115,7 @@ class Entry(Card):
     parameters: tuple[Text, ...] = ()
     hyperparameters: tuple[Text, ...] = ()
     references: tuple[EntryReference, ...] = ()
+    term_overrides: dict[Text, Identifier | None] = Field(default_factory=dict)
 
 
 class Page(Record):
@@ -157,11 +160,19 @@ class Library:
             if entry.ontology and entry.ontology.split(":")[0] not in self.ontologies:
                 raise ValueError(f"Unknown ontology in {key}: {entry.ontology}")
             self.entries[key] = entry
-            terms = (entry.display_name, entry.name, key, *entry.aliases, *entry.keywords)
+            terms = (
+                entry.display_name,
+                entry.name,
+                key,
+                entry.ontology or "",
+                *entry.aliases,
+                *entry.keywords,
+            )
             self._index.append(
                 (search_key(entry.display_name), key, "|".join(map(search_key, terms)))
             )
         self._index.sort()
+        self.links = build_index(self.entries)
 
     @classmethod
     def load(cls, root: Path) -> "Library":

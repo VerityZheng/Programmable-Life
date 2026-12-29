@@ -465,7 +465,7 @@ main.browsing {
   font-size: 16px;
 }
 .entry-heading a,
-.metadata a {
+.metadata a:not(.term-link) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -505,6 +505,17 @@ main.browsing {
 }
 .metadata p {
   color: #c4c8ce;
+}
+.term-link {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+  text-underline-offset: 0.18em;
+}
+.backlinks ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
 }
 .entry-files {
   gap: 12px 28px;
