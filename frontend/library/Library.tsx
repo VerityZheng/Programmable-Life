@@ -92,17 +92,11 @@ export function SourcePage({
           <h2>{standard ? "Cited terms" : "Linked categories"}</h2>
           {categories.map(([path, category]) => (
             <div key={path}>
-              {standard && (
-                <>
-                  <External href={category.reference.url}>
-                    {`${category.reference.locator} · ${category.reference.name}`}
-                  </External>
-                  <p className="definition">{category.definition}</p>
-                </>
-              )}
+              {standard && <span translate="no">{category.reference.locator} · </span>}
               <Link href={categoryUrl(path)}>
-                {heading(path)} <Icon name="right" />
+                {standard ? category.reference.name : heading(path)} <Icon name="right" />
               </Link>
+              {standard && <p className="definition">{category.definition}</p>}
             </div>
           ))}
         </div>
