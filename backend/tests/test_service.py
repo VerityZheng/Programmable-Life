@@ -49,6 +49,8 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         prefix = card["ontology"].split(":")[0]
         source = next(item for item in catalog["items"] if item.get("prefix") == prefix)
         self.assertEqual(source["category"], ["ontology", "computing"])
+        self.assertTrue(source["files"]["OWL"].endswith("/aio.owl"))
+        self.assertTrue(source["files"]["OBO"].endswith("/aio.obo"))
         for word in card["keywords"]:
             response = await self.client.get("/api/library", params={"query": word})
             self.assertIn(

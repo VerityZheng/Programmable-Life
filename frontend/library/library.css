@@ -456,10 +456,14 @@ main.browsing {
   border-radius: 15px;
   padding: 0 18px 12px;
 }
+.ontology .definition {
+  max-width: 82ch;
+  text-wrap: pretty;
+}
 .source-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 12px 24px;
   margin-block: 30px;
 }
 .related {

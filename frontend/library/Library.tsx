@@ -14,6 +14,19 @@ import {
 } from "./catalog"
 import { CopyAddress, Crumbs, Link } from "./navigation"
 
+export function EntryName({ item }: { item: Item }) {
+  const short = shortName(item)
+  if (short === item.name) return item.name
+  return (
+    <>
+      {item.name}{" "}
+      <span className="short-name" translate="no">
+        {short}
+      </span>
+    </>
+  )
+}
+
 function External({ href, children }: { href: string; children: string }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
@@ -32,18 +45,22 @@ export function Ontology({ item, items }: { item: Source; items: Item[] }) {
       <Crumbs category={item.category.join("/")} />
       <div className="title-row row spread wrap">
         <h1>
-          {item.name} <span className="short-name">{shortName(item)}</span>
+          <EntryName item={item} />
         </h1>
         <CopyAddress />
       </div>
       {item.definition && <p className="definition">{item.definition}</p>}
       <div className="source-links">
         <External href={item.source}>Ontology repository</External>
-        <External href={item.vocabulary}>Vocabulary file</External>
+        {Object.entries(item.files).map(([format, url]) => (
+          <External key={format} href={url}>
+            {`Ontology file (${format})`}
+          </External>
+        ))}
       </div>
       {linked.length > 0 && (
         <div className="related">
-          <h2>{linked.length === 1 ? "Linked entry" : "Linked entries"}</h2>
+          <h2>Linked entries</h2>
           {linked.map(entry => (
             <p key={linkFor(entry)}>
               <Link href={linkFor(entry)}>
@@ -144,10 +161,7 @@ export function Library({
       <Crumbs category={folder} />
       <div className="title-row row spread wrap">
         <h1>
-          {item.name}{" "}
-          {item.display_name !== item.name && (
-            <span className="short-name">{item.display_name}</span>
-          )}
+          <EntryName item={item} />
         </h1>
         <div className="row wrap">
           <CopyAddress />

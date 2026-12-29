@@ -1,8 +1,11 @@
 {
   "name": "Artificial Intelligence Ontology",
   "prefix": "aio",
-  "definition": "A controlled vocabulary for artificial intelligence concepts and their relationships.",
+  "definition": "The Artificial Intelligence Ontology (AIO) is a systematization of artificial intelligence concepts, methodologies, and their interrelations, spanning networks, layers, functions, large language models, preprocessing, and bias.",
   "keywords": ["人工智能本体"],
   "source": "https://github.com/berkeleybop/artificial-intelligence-ontology",
-  "vocabulary": "https://raw.githubusercontent.com/berkeleybop/artificial-intelligence-ontology/main/aio.obo"
+  "files": {
+    "OWL": "https://raw.githubusercontent.com/berkeleybop/artificial-intelligence-ontology/main/aio.owl",
+    "OBO": "https://raw.githubusercontent.com/berkeleybop/artificial-intelligence-ontology/main/aio.obo"
+  }
 }

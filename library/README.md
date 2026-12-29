@@ -20,4 +20,10 @@ For a function curve, `breakpoints` records input values where the function chan
 
 An optional `resource_cost` describes a reference implementation under explicit assumptions. Formulas use the symbols defined in the entry. Logical traffic counts the total bytes read and written. Auxiliary space excludes inputs, outputs, and saved tensors. Device measurements belong in the Laboratory.
 
-The [ReLU entry](general/foundations/operators/activation_functions/rectified_linear_unit.json) describes the activation function. It links to the [Artificial Intelligence Ontology](ontology/computing/artificial_intelligence_ontology.json) through the identifier `aio:ReLUFunction`.
+## Ontology sources
+
+Check the [Artificial Intelligence Ontology (AIO)](ontology/computing/artificial_intelligence_ontology.json) first. If no term matches the concept exactly, consult other authoritative sources. Register a source when an entry first cites it. Leave the mapping empty if no exact match is available.
+
+Use the official name and description when available. Store the repository URL in `source` and the links to the ontology files in `files`, keyed by format.
+
+The [ReLU entry](general/foundations/operators/activation_functions/rectified_linear_unit.json) cites `aio:ReLUFunction`. The AIO description is reproduced from the [official ontology metadata](https://github.com/berkeleybop/artificial-intelligence-ontology/blob/main/aio.obo) by [Joachimiak et al.](https://doi.org/10.1177/15705838241304103) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -17,7 +17,7 @@ export type EntryCard = Listing &
 export type Source = Listing & {
   prefix: string
   source: string
-  vocabulary: string
+  files: Record<string, string>
 }
 
 export type Item = EntryCard | Source

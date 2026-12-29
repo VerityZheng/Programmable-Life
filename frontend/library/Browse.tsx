@@ -9,10 +9,10 @@ import {
   isSource,
   linkFor,
   pathFor,
-  shortName,
   type Catalog,
   type Item,
 } from "./catalog"
+import { EntryName } from "./Library"
 import { Crumbs, go, Link } from "./navigation"
 
 type BrowserProps = { catalog: Catalog; category: string; query: string }
@@ -85,7 +85,6 @@ function BrowseTree({ folders, current }: { folders: string[]; current: string }
 
 function Card({ item }: { item: Item }) {
   const source = isSource(item)
-  const short = shortName(item)
   return (
     <Link
       className={"entry-card " + (source ? "source-card" : "concept-card")}
@@ -97,7 +96,7 @@ function Card({ item }: { item: Item }) {
           {heading(item.category.join("/"))}
         </div>
         <h3>
-          {item.name} {short !== item.name && <span className="short-name">{short}</span>}
+          <EntryName item={item} />
         </h3>
         {item.definition && <p>{item.definition}</p>}
       </div>

@@ -30,7 +30,7 @@ class Ontology(Record):
     definition: Text | None = None
     keywords: tuple[Text, ...] = ()
     source: Link
-    vocabulary: Link
+    files: dict[Text, Link] = Field(min_length=1)
 
 
 class Reference(Record):
