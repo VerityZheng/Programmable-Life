@@ -28,14 +28,20 @@ type Standard = Listing & {
 
 export type Source = Ontology | Standard
 export type Item = EntryCard | Source
+type Citation = { source: string; locator: string; name: string; url: string }
 type Category = {
   definition: string
-  reference: { source: string; locator: string; name: string; url: string }
+  reference: Citation
   ontology: string
   ontology_kind: "class" | "subset"
   ontology_url: string
 }
-export type Catalog = { folders: string[]; categories: Record<string, Category>; items: Item[] }
+export type Catalog = {
+  folders: string[]
+  categories: Record<string, Category>
+  cost_citations: Record<string, Citation[]>
+  items: Item[]
+}
 export const repo = "https://github.com/VerityZheng/Programmable-Life"
 export const isSource = (item: Item): item is Source => !("display_name" in item)
 export const isStandard = (item: Item): item is Standard => "designation" in item

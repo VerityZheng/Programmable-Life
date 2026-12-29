@@ -59,6 +59,18 @@ class LibraryTests(unittest.TestCase):
                         Library.load(root)
                     path.unlink()
 
+    def test_resource_citations_require_a_registered_standard(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            general = root / "general"
+            general.mkdir()
+            relu = Library.load(ROOT / "library").entries["rectified_linear_unit"]
+            (general / "rectified_linear_unit.json").write_text(
+                relu.model_copy(update={"ontology": None}).model_dump_json(), encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "Unknown standard"):
+                Library.load(root)
+
     def test_curve_breakpoints(self):
         curve = entry("curve", "Curve").model_dump()
         curve["breakpoints"] = [-0.75, 0, 2.5]

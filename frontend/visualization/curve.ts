@@ -114,7 +114,7 @@ export function prepareCurve(
     return { x: x(inputs[index]!), y: row, time: random(), size: random() + 0.7 }
   })
   base.fillStyle = color
-  base.globalAlpha = 0.78
+  base.globalAlpha = 0.86
   for (const [row, count] of bins) {
     const frequency = count / samples.length
     base.fillRect(output + 4, row - 1.8, width * 0.145 * Math.sqrt(frequency), 3.6)
@@ -129,7 +129,7 @@ export function prepareCurve(
       const row = zero + Math.min(t / 0.24, 1) * (item.y - zero)
       const col = item.x + Math.max(0, (t - 0.24) / 0.76) * (output - 2 - item.x)
       const r = item.size * (small ? 1.2 : 1.65)
-      ctx.globalAlpha = Math.min(0.9, 0.52 * item.size, t * 10, (1 - t) * 12)
+      ctx.globalAlpha = Math.min(0.6, 0.36 * item.size, t * 10, (1 - t) * 12)
       ctx.fillRect(col - r / 2, row - r / 2, r, r)
     }
     ctx.globalAlpha = 1
@@ -138,8 +138,8 @@ export function prepareCurve(
     const col = x(inputs[index]!)
     const row = y(values[index]!)
     ctx.setLineDash([3, 5])
-    line(ctx, col, zero, col, row, color + "ac")
-    line(ctx, col, row, output, row, color + "99")
+    line(ctx, col, zero, col, row, "#ffffffb0")
+    line(ctx, col, row, output, row, "#ffffffb0")
     ctx.setLineDash([])
     point(ctx, col, zero, 2.5, color)
     point(ctx, output, row, 3, color)

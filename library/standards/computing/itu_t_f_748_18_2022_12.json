@@ -1,0 +1,10 @@
+{
+  "identifier": "itu_t_f_748_18_2022_12",
+  "designation": "ITU-T F.748.18 (12/2022)",
+  "name": "Metric and evaluation methods for AI-enabled multimedia application computing power benchmark",
+  "definition": "This Recommendation provides the artificial intelligence (AI) computing power benchmark framework, evaluation metrics and methods, and a guideline for technical testing for the cluster.",
+  "keywords": ["人工智能算力基准", "算力评估"],
+  "publishers": {
+    "ITU-T": "https://www.itu.int/rec/T-REC-F.748.18/en"
+  }
+}

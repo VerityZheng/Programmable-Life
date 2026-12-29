@@ -297,9 +297,6 @@
 }
 
 /* Symbolic resource estimates */
-.resource-cost {
-  grid-column: 1/-1;
-}
 .cost-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -314,7 +311,29 @@
   color: var(--mint);
 }
 .cost-layout dl {
+  margin: 18px 0;
   gap: 6px 12px;
+}
+.cost-layout .references {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.cost-layout .references .icon {
+  width: 12px;
+  height: 12px;
+}
+.cost-layout .references > span {
+  font-size: 14px;
+}
+.backward-rule {
+  margin-top: 12px;
+}
+.backward-rule > div {
+  margin-top: 5px;
+  font: 18px var(--math);
 }
 .cost-layout table {
   width: 100%;
@@ -350,11 +369,6 @@
   white-space: nowrap;
   color: var(--mint);
 }
-.metadata .cost-note {
-  margin: 18px 0 0;
-  font-size: 13px;
-}
-
 @media (max-width: 920px) {
   .workspace:last-child .workspace-menu {
     left: auto;
@@ -371,7 +385,7 @@
   }
   .cost-layout {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 20px;
   }
 }
 @media (max-width: 760px) {

@@ -14,13 +14,18 @@ type PassCost = {
   write_bytes: string
   logical_traffic_bytes: string
 }
-export type ResourceCost = {
+type ResourceCost = {
   scope: string
   symbols: Record<string, string>
   forward: PassCost
   backward: (PassCost & { rule: string }) | null
   time_complexity: string
   auxiliary_space_complexity: string
+}
+type EntryReference = {
+  field: "definition" | "backward"
+  name: string
+  url: string
 }
 export type Entry = Summary & {
   resource_cost: ResourceCost | null
@@ -34,7 +39,7 @@ export type Entry = Summary & {
   hyperparameters: string[]
   ontology: string | null
   ontology_source: { prefix: string; source: string; name: string } | null
-  references: { name: string; url: string }[]
+  references: EntryReference[]
   visualization: "function_curve" | null
   runnable: boolean
 }

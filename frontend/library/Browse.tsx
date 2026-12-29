@@ -15,7 +15,7 @@ import {
   type Catalog,
   type Item,
 } from "./catalog"
-import { EntryName, External } from "./Library"
+import { EntryName, External, QuotedDefinition } from "./Library"
 import { Crumbs, go, Link } from "./navigation"
 
 type BrowserProps = { catalog: Catalog; category: string; query: string }
@@ -221,30 +221,23 @@ export function Browse({ catalog, category, query }: BrowserProps) {
                   {description && (
                     <section className="category-intro">
                       <h2>{heading(category)}</h2>
-                      <p>
-                        “{description.definition}”{" "}
-                        <small>
-                          Quoted from{" "}
-                          <span translate="no">
-                            {citation && isStandard(citation) ? (
-                              <Link
-                                href={
-                                  linkFor(citation) +
-                                  "?clause=" +
-                                  encodeURIComponent(description.reference.locator)
-                                }
-                              >
-                                {citation.designation}, {description.reference.locator}
-                              </Link>
-                            ) : (
-                              <External href={description.reference.url}>
-                                {citation ? shortName(citation) : description.reference.name}
-                              </External>
-                            )}
-                          </span>
-                          .
-                        </small>
-                      </p>
+                      <QuotedDefinition text={description.definition}>
+                        {citation && isStandard(citation) ? (
+                          <Link
+                            href={
+                              linkFor(citation) +
+                              "?clause=" +
+                              encodeURIComponent(description.reference.locator)
+                            }
+                          >
+                            {citation.designation}, {description.reference.locator}
+                          </Link>
+                        ) : (
+                          <External href={description.reference.url}>
+                            {citation ? shortName(citation) : description.reference.name}
+                          </External>
+                        )}
+                      </QuotedDefinition>
                       <span translate="no">
                         <External href={description.ontology_url}>{description.ontology}</External>
                       </span>

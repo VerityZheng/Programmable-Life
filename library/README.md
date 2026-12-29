@@ -10,7 +10,7 @@ The Library gives each concept a single entry that the interface and the Laborat
 | [Biological](biological/) | Models and methods specific to biology |
 | [Hardware and Systems](hardware_and_systems/) | Reserved for computing hardware and systems used in training and inference |
 | [Ontology](ontology/) | Sources and identifiers for biological and computing ontologies |
-| [Standards](standards/) | Published standards, official catalogue records, and cited terms |
+| [Standards](standards/) | Published standards and recommendations linked to the categories and entries that cite them |
 
 ## Organization
 
@@ -30,6 +30,10 @@ Check the [Artificial Intelligence Ontology (AIO)](ontology/computing/artificial
 
 Register each source when first cited. Use the official name and description. For ontologies, record the prefix, repository, and file links by format. For standards, record the edition-specific designation and official publisher links.
 
-The [ReLU entry](general/foundations/operators/activation_functions/rectified_linear_unit.json) cites `aio:ReLUFunction`. The AIO description is reproduced from the [official ontology metadata](https://github.com/berkeleybop/artificial-intelligence-ontology/blob/main/aio.obo) by [Joachimiak et al.](https://doi.org/10.1177/15705838241304103) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Each entry reference names the field it supports. For verbatim quotations, link directly to the source passage. Record each standard used for a resource estimate in `resource_cost.citations` with the metric, standard identifier, exact location, and official link. The standard page links back to the entry automatically.
+
+The [ReLU entry](general/foundations/operators/activation_functions/rectified_linear_unit.json) quotes the [comment for `aio:ReLUFunction`](https://github.com/berkeleybop/artificial-intelligence-ontology/blob/397851c547d1c4d8f06ef184f63c1d40bc86937a/aio.obo#L2910). The [ontology description](https://github.com/berkeleybop/artificial-intelligence-ontology/blob/main/aio.obo) and the ReLU comment are from AIO by [Joachimiak et al.](https://doi.org/10.1177/15705838241304103), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 [Activation Functions](general/foundations/operators/activation_functions/_category.json) uses the [AIO grouping](https://github.com/berkeleybop/artificial-intelligence-ontology/blob/397851c547d1c4d8f06ef184f63c1d40bc86937a/aio.obo#L3) and cites [ISO/IEC 22989:2022, 3.4.1](https://www.iso.org/obp/ui/en/#iso:std:iso-iec:22989:ed-1:v1:en:term:3.4.1). The [standard record](standards/computing/iso_iec_22989_2022.json) links to the ISO and IEC catalogues.
+
+The [ITU-T F.748.18 (12/2022) record](standards/computing/itu_t_f_748_18_2022_12.json) quotes [Section 1, Scope](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-F.748.18-202212-I%21%21PDF-E&lang=e&type=items#page=7). ReLU cites [Appendix I, Table I.1](https://www.itu.int/rec/dologin_pub.asp?id=T-REC-F.748.18-202212-I%21%21PDF-E&lang=e&type=items#page=13) only for the forward comparison count. The appendix is informative.

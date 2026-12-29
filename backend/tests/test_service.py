@@ -30,6 +30,12 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         limits = (await self.client.get("/api/laboratory")).json()["limits"]
         self.assertEqual(entry["max_values"], limits["max_values"])
         self.assertEqual(entry["ontology_source"]["prefix"], "aio")
+        self.assertEqual(entry["ontology"], "aio:ReLUFunction")
+        definitions = [ref for ref in entry["references"] if ref["field"] == "definition"]
+        self.assertEqual(len(definitions), 1)
+        self.assertEqual(definitions[0]["name"], "AIO")
+        self.assertTrue(definitions[0]["url"].endswith("/aio.obo#L2910"))
+        self.assertEqual(entry["properties"], [])
         cost = entry["resource_cost"]
         self.assertEqual(cost["forward"]["logical_traffic_bytes"], "2 × n × s")
         self.assertEqual(cost["backward"]["logical_traffic_bytes"], "3 × n × s")
@@ -57,6 +63,22 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
                 card["identifier"], [item["identifier"] for item in response.json()["items"]]
             )
 
+    async def test_resource_standard_links_back_to_the_entry(self):
+        catalog = (await self.client.get("/api/browse")).json()
+        entry = (await self.client.get("/api/library/rectified_linear_unit")).json()
+        citations = catalog["cost_citations"][entry["identifier"]]
+        self.assertEqual(citations, entry["resource_cost"]["citations"])
+        (ref,) = citations
+        self.assertEqual(ref["name"], "Forward comparisons")
+        self.assertEqual(ref["locator"], "Appendix I, Table I.1")
+        self.assertTrue(ref["url"].endswith("#page=13"))
+        standard = next(
+            item for item in catalog["items"] if item.get("identifier") == ref["source"]
+        )
+        self.assertEqual(standard["category"], ["standards", "computing"])
+        self.assertEqual(standard["designation"], "ITU-T F.748.18 (12/2022)")
+        self.assertEqual(list(standard["publishers"]), ["ITU-T"])
+
     async def test_browser_routes_do_not_mask_missing_assets_or_api_routes(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -73,6 +95,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
                     "/library/relu",
                     "/library/browse/general",
                     "/library/sources/aio",
+                    "/library/standards/itu-t-f-748-18-2022-12",
                     "/laboratory",
                     "/laboratory/programmable-life",
                     "/laboratory/carbon",

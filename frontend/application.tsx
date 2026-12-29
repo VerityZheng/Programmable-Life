@@ -126,7 +126,7 @@ function Application() {
           (isSource(item) ? (
             <SourcePage item={item} catalog={data} clause={url.searchParams.get("clause")} />
           ) : (
-            <Library key={item.identifier} item={item} />
+            <Library key={item.identifier} item={item} catalog={data} />
           ))}
         {labHome && <LaboratoryHome />}
         {reserved && <Reserved section={reserved} parent={lab ? "/laboratory" : "/library"} />}

@@ -48,6 +48,10 @@ class Reference(Record):
     url: Link
 
 
+class EntryReference(Reference):
+    field: Literal["definition", "backward"]
+
+
 class Citation(Reference):
     source: Identifier
     locator: Text
@@ -93,6 +97,7 @@ class BackwardCost(PassCost):
 
 class ResourceCost(Record):
     scope: Text
+    citations: tuple[Citation, ...] = ()
     symbols: dict[Identifier, Text]
     forward: PassCost
     backward: BackwardCost | None = None
@@ -107,7 +112,7 @@ class Entry(Card):
     output: Text | None = None
     parameters: tuple[Text, ...] = ()
     hyperparameters: tuple[Text, ...] = ()
-    references: tuple[Reference, ...] = ()
+    references: tuple[EntryReference, ...] = ()
 
 
 class Page(Record):
@@ -118,6 +123,7 @@ class Page(Record):
 class Catalog(Record):
     folders: tuple[str, ...]
     categories: dict[str, Category]
+    cost_citations: dict[str, tuple[Citation, ...]]
     items: tuple[Card | Ontology | Standard, ...]
 
 
@@ -199,6 +205,13 @@ class Library:
 
         library = cls(entries, sources)
         library.standards = standards
+        for entry in entries:
+            if entry.resource_cost:
+                for citation in entry.resource_cost.citations:
+                    if citation.source not in standards:
+                        raise ValueError(
+                            f"Unknown standard in {entry.identifier}: {citation.source}"
+                        )
         source_ids = library.ontologies.keys() | standards.keys()
         for folder, description in categories.items():
             if description.ontology.split(":")[0] not in library.ontologies:
@@ -215,6 +228,11 @@ class Library:
         return Catalog(
             folders=self.folders,
             categories=self.categories,
+            cost_citations={
+                key: entry.resource_cost.citations
+                for key, entry in self.entries.items()
+                if entry.resource_cost and entry.resource_cost.citations
+            },
             items=(*self.entries.values(), *self.ontologies.values(), *self.standards.values()),
         )
 

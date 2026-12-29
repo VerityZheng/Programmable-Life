@@ -3,18 +3,26 @@
   "slug": "relu",
   "name": "Rectified Linear Unit",
   "display_name": "ReLU",
-  "aliases": ["Rectifier", "Rectified linear activation"],
-  "keywords": ["整流线性单元", "修正线性单元", "激活函数"],
-  "definition": "ReLU maps each negative input to zero and leaves every nonnegative input unchanged.",
+  "aliases": ["ReLU Function"],
+  "keywords": ["Rectifier", "Rectified linear activation", "整流线性单元", "修正线性单元", "激活函数"],
+  "definition": "The ReLU activation function returns: max(x, 0), the element-wise maximum of 0 and the input tensor.",
   "formula": "y = max(0, x)",
   "input": "Real-valued tensor",
   "output": "Nonnegative tensor of the same shape",
   "parameters": [],
   "hyperparameters": [],
   "resource_cost": {
-    "scope": "Each pass processes dense tensors of the same shape and data type without operator fusion. It reads each input element once and writes each output element once.",
+    "scope": "Dense tensors of the same shape and data type, without operator fusion.",
+    "citations": [
+      {
+        "name": "Forward comparisons",
+        "source": "itu_t_f_748_18_2022_12",
+        "locator": "Appendix I, Table I.1",
+        "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-F.748.18-202212-I%21%21PDF-E&lang=e&type=items#page=13"
+      }
+    ],
     "symbols": {
-      "n": "Number of elements per tensor across the entire batch",
+      "n": "Elements per tensor across the batch",
       "s": "Bytes per element"
     },
     "forward": {
@@ -25,7 +33,7 @@
       "logical_traffic_bytes": "2 × n × s"
     },
     "backward": {
-      "rule": "Given the saved output y and the incoming gradient g, return g where y > 0 and zero elsewhere. This selects a subgradient of zero at x = 0.",
+      "rule": "gₓ = gᵧ · 𝟙[y > 0]",
       "comparisons": "n",
       "multiply_accumulates": "0",
       "read_bytes": "2 × n × s",
@@ -35,36 +43,18 @@
     "time_complexity": "Θ(n)",
     "auxiliary_space_complexity": "Θ(1)"
   },
-  "properties": [
-    "The slope is zero for negative inputs and one for positive inputs. The derivative at zero is undefined.",
-    "Applying ReLU twice gives the same result as applying it once."
-  ],
   "ontology": "aio:ReLUFunction",
   "visualization": "function_curve",
   "breakpoints": [0],
   "references": [
     {
-      "name": "Google Machine Learning Glossary · ReLU",
-      "url": "https://developers.google.com/machine-learning/glossary#rectified-linear-unit-relu"
+      "field": "definition",
+      "name": "AIO",
+      "url": "https://github.com/berkeleybop/artificial-intelligence-ontology/blob/397851c547d1c4d8f06ef184f63c1d40bc86937a/aio.obo#L2910"
     },
     {
-      "name": "ONNX · Relu, version 14",
-      "url": "https://onnx.ai/onnx/operators/onnx__Relu.html#relu-14"
-    },
-    {
-      "name": "PyTorch · ReLU",
-      "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.ReLU.html"
-    },
-    {
-      "name": "ITU-T F.748.18 · Appendix I, Table I.1 · Forward comparisons",
-      "url": "https://www.itu.int/rec/dologin_pub.asp?id=T-REC-F.748.18-202212-I%21%21PDF-E&lang=e&type=items#page=13"
-    },
-    {
-      "name": "NVIDIA · GPU Performance Background · Memory traffic assumptions",
-      "url": "https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/index.html"
-    },
-    {
-      "name": "PyTorch · ReLU backward rule",
+      "field": "backward",
+      "name": "PyTorch",
       "url": "https://github.com/pytorch/pytorch/blob/v2.7.0/tools/autograd/derivatives.yaml#L1867-L1869"
     }
   ]
