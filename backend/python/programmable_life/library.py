@@ -190,7 +190,7 @@ class Library:
                 continue
             category = relative.parent.parts
             if path.name == "_category.json":
-                if len(category) != 4 or category[0] in {"ontology", "standards"}:
+                if len(category) != 4 or category[0] in {"ontologies", "standards"}:
                     raise ValueError(
                         f"Category descriptions require a level-four knowledge folder: {path}"
                     )
@@ -200,7 +200,7 @@ class Library:
                 continue
             if not category or path.suffix != ".json" or not path.is_file():
                 continue
-            if category[0] == "ontology":
+            if category[0] == "ontologies":
                 source = Ontology.model_validate_json(path.read_bytes())
                 sources.append(source.model_copy(update={"category": category}))
             elif category[0] == "standards":

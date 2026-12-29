@@ -127,7 +127,12 @@ class LibraryTests(unittest.TestCase):
     def test_category_requires_a_level_four_knowledge_folder(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
-            for name in ("general/a/b", "general/a/b/c/d", "ontology/a/b/c", "standards/a/b/c"):
+            for name in (
+                "general/a/b",
+                "general/a/b/c/d",
+                "ontologies/a/b/c",
+                "standards/a/b/c",
+            ):
                 with self.subTest(name=name):
                     path = root / name / "_category.json"
                     path.parent.mkdir(parents=True, exist_ok=True)

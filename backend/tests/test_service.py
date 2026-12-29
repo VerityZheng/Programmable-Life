@@ -56,7 +56,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("links", card)
         prefix = card["ontology"].split(":")[0]
         source = next(item for item in catalog["items"] if item.get("prefix") == prefix)
-        self.assertEqual(source["category"], ["ontology", "computing"])
+        self.assertEqual(source["category"], ["ontologies", "computing"])
         self.assertTrue(source["files"]["OWL"].endswith("/aio.owl"))
         self.assertTrue(source["files"]["OBO"].endswith("/aio.obo"))
         for word in card["keywords"]:
@@ -69,7 +69,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             library = root / "library"
-            for name in ("ontology", "standards"):
+            for name in ("ontologies", "standards"):
                 copytree(ROOT / "library" / name, library / name)
             general = library / "general"
             general.mkdir()

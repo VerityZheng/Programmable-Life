@@ -9,12 +9,12 @@ The Library gives each concept a single entry that the interface and the Laborat
 | [General](general/) | Concepts and methods that apply across domains |
 | [Biological](biological/) | Models and methods specific to biology |
 | [Hardware and Systems](hardware_and_systems/) | Reserved for computing hardware and systems used in training and inference |
-| [Ontology](ontology/) | Sources and identifiers for biological and computing ontologies |
+| [Ontologies](ontologies/) | Sources and identifiers for biological and computing ontologies |
 | [Standards](standards/) | Published standards and recommendations linked to the categories and entries that cite them |
 
 ## Organization
 
-The Library groups knowledge entries by directory and keeps reference sources in `ontology/` and `standards/`. Each knowledge entry's file name matches its identifier. An entry can describe a concept before a numerical implementation is available.
+The Library groups knowledge entries by directory and keeps reference sources in `ontologies/` and `standards/`. Each knowledge entry's file name matches its identifier. An entry can describe a concept before a numerical implementation is available.
 
 Category descriptions appear only at the fourth directory level below `library/`. In `_category.json`, record the ontology identifier and the verbatim definition with its source, term, and exact location. Each entry keeps its own term identifier.
 
@@ -34,7 +34,7 @@ Ambiguous terms stay plain. The entry API lists their candidates in `links.ambig
 
 ## Reference sources
 
-Check the [Artificial Intelligence Ontology (AIO)](ontology/computing/artificial_intelligence_ontology.json) first. When AIO provides a grouping without a definition, keep its identifier and cite a matching definition from a published standard or another ontology. Leave unmatched concepts unmapped.
+Check the [Artificial Intelligence Ontology (AIO)](ontologies/computing/artificial_intelligence_ontology.json) first. When AIO provides a grouping without a definition, keep its identifier and cite a matching definition from a published standard or another ontology. Leave unmatched concepts unmapped.
 
 Register each source when first cited. Use the official name and description. For ontologies, record the prefix, repository, and file links by format. For standards, record the edition-specific designation and official publisher links.
 

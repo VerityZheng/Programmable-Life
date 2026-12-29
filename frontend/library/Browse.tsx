@@ -264,7 +264,7 @@ export function Browse({ catalog, category, query }: BrowserProps) {
             />
             <Section
               key={"sources:" + category + "?" + query}
-              name="Ontology sources"
+              name="Ontologies"
               items={sources.filter(item => !isStandard(item))}
             />
             <Section

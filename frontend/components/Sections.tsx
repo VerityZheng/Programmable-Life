@@ -33,7 +33,12 @@ export const libraryGroups = [
     layout: "list",
     icon: "ontology",
     sections: [
-      category("ontology", "ontology", "tree", "Terms and relationships in biology and computing"),
+      category(
+        "ontologies",
+        "ontology",
+        "tree",
+        "Terms and relationships in biology and computing",
+      ),
       category("standards", "standards", "standards", "Published standards and cited terms"),
     ],
   },

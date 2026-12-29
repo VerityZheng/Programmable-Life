@@ -50,7 +50,10 @@ function Application() {
   else if (category) pageName = heading(category)
 
   useEffect(() => {
-    if (tool && path !== tool.href) go(tool.href + url.search, true)
+    const canonical =
+      tool?.href ??
+      path.replace(/^\/library\/browse\/ontology(?=\/|$)/, "/library/browse/ontologies")
+    if (canonical !== path) go(canonical + url.search, true)
   }, [path, tool, url.search])
 
   useEffect(() => {

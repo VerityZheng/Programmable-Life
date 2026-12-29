@@ -46,11 +46,11 @@ Open the [Laboratory](http://127.0.0.1:8000/laboratory) and select [Silicon Labo
 
 ### Library
 
-Open the [Library](http://127.0.0.1:8000/library). Under **Knowledge**, browse General or Biological. Hardware and Systems is reserved for future use. Under **Reference**, browse Ontology or Standards.
+Open the [Library](http://127.0.0.1:8000/library). Under **Knowledge**, browse General or Biological. Hardware and Systems is reserved for future use. Under **Reference**, browse Ontologies or Standards.
 
 Press `Ctrl+K` to find [Rectified Linear Unit (ReLU)](http://127.0.0.1:8000/library/relu). Expand **Estimated resource cost** and follow [ITU-T F.748.18 (12/2022)](http://127.0.0.1:8000/library/standards/itu-t-f-748-18-2022-12) back to ReLU. For the definition of an activation function, see [ISO/IEC 22989:2022, 3.4.1](http://127.0.0.1:8000/library/standards/iso-iec-22989-2022).
 
-![Library homepage with General, Biological, and Hardware and Systems under Knowledge, and Ontology and Standards under Reference](frontend/screenshots/library.png)
+![Library homepage with General, Biological, and Hardware and Systems under Knowledge, and Ontologies and Standards under Reference](frontend/screenshots/library.png)
 
 ### Run automated tests
 
