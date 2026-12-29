@@ -4,7 +4,7 @@ import { colorAt, colors } from "../visualization/colors"
 import { Icon } from "./Icon"
 
 type Props = {
-  title: "Search Library" | "Select" | "Add to Build"
+  title: "Select" | "Add to Build"
   selected: Summary[]
   maxSelection?: number
   onApply: (items: Summary[]) => void
@@ -32,7 +32,7 @@ export function ComponentSearch({ title, selected, maxSelection, onApply, onClos
     query,
     offset: String(offset),
     limit: String(limit),
-    runnable: String(title !== "Search Library"),
+    runnable: "true",
   })
   const { data, error } = useRequest<Page>("library?" + params, undefined, query ? 150 : 0)
 

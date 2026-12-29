@@ -54,6 +54,8 @@ export function prepareCurve(
 ) {
   const width = canvas.clientWidth
   const height = canvas.clientHeight
+  if (!width || !height) return
+
   const backdrop = document.createElement("canvas")
   const ctx = surface(canvas, width, height)
   const base = surface(backdrop, width, height)

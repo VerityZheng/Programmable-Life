@@ -1,5 +1,7 @@
 import unittest
 from pathlib import Path
+from shutil import copytree
+from tempfile import TemporaryDirectory
 
 import httpx
 
@@ -30,6 +32,46 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(entry["ontology_source"]["prefix"], "aio")
         self.assertEqual((await self.client.get("/api/library?limit=0")).status_code, 422)
         self.assertEqual((await self.client.get("/api/library/unknown")).status_code, 404)
+
+    async def test_browse_includes_empty_categories_and_linked_sources(self):
+        catalog = (await self.client.get("/api/browse")).json()
+        self.assertIn("biological", catalog["folders"])
+        card = next(item for item in catalog["items"] if item.get("slug") == "relu")
+        self.assertEqual(card["identifier"], "rectified_linear_unit")
+        self.assertEqual(card["display_name"], "ReLU")
+        self.assertIn("/".join(card["category"]), catalog["folders"])
+        self.assertNotIn("properties", card)
+        self.assertNotIn("references", card)
+        prefix = card["ontology"].split(":")[0]
+        source = next(item for item in catalog["items"] if item.get("prefix") == prefix)
+        self.assertEqual(source["category"], ["ontology", "computing"])
+        for word in card["keywords"]:
+            response = await self.client.get("/api/library", params={"query": word})
+            self.assertIn(
+                card["identifier"], [item["identifier"] for item in response.json()["items"]]
+            )
+
+    async def test_browser_routes_do_not_mask_missing_assets_or_api_routes(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("library", "laboratory"):
+                copytree(ROOT / name, root / name)
+            site = root / "frontend" / "dist"
+            site.mkdir(parents=True)
+            (site / "index.html").write_text("<main>Library</main>", encoding="utf-8")
+            transport = httpx.ASGITransport(app=create_app(root))
+            async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+                self.assertEqual((await client.get("/")).headers["location"], "/library")
+                for path in (
+                    "/library",
+                    "/library/relu",
+                    "/library/browse/general",
+                    "/library/sources/aio",
+                    "/laboratory/build",
+                ):
+                    self.assertEqual((await client.get(path)).text, "<main>Library</main>")
+                for path in ("/api/missing", "/assets/missing.js", "/preview.py"):
+                    self.assertEqual((await client.get(path)).status_code, 404)
 
     async def test_operator_and_limits(self):
         response = await self.client.post(OPERATOR, json={"values": [-2, 0, 3]})

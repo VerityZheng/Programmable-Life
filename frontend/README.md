@@ -1,15 +1,19 @@
 # Frontend
 
-The browser interface shares a search control and a visualization system between the Library and the Silicon Laboratory.
+The browser interface connects the Library and the Silicon Laboratory through a shared visualization system.
 
 ## Contents
 
 | Name | Scope |
 | --- | --- |
-| [Library](library/) | Concept definitions, formulas, properties, and references |
+| [Library](library/) | Category navigation, search, concept pages, and ontology sources |
 | [Laboratory](laboratory/) | Comparison, composition, and evaluation tools |
 | [Components](components/) | Search, selection, and interface icons |
 | [Visualization](visualization/) | Function plots, sample motion, output distributions, and the ordered color palette |
+
+## Navigation
+
+Browse categories from `/library` or press `Ctrl+K` to search across the Library. Names, abbreviations, aliases, and keywords are searchable. Use **Copy link** on an entry or ontology page to save its address. A local address works only while the service is running on that computer.
 
 ## Visualization
 

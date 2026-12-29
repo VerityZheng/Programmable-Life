@@ -17,7 +17,7 @@ export type Entry = Summary & {
   parameters: string[]
   hyperparameters: string[]
   ontology: string | null
-  ontology_source: { source: string; name: string } | null
+  ontology_source: { prefix: string; source: string; name: string } | null
   references: { name: string; url: string }[]
   visualization: "function_curve" | null
   runnable: boolean

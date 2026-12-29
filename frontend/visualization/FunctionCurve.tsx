@@ -35,14 +35,14 @@ export function FunctionCurve({ inputs, plots }: { inputs: number[]; plots: Plot
     let count = 0
 
     function render() {
-      for (const layer of layers.values()) layer.draw(phase.current, marker)
+      for (const layer of layers.values()) layer?.draw(phase.current, marker)
     }
 
     function fit(canvas: HTMLCanvasElement) {
       const plot = plots[canvases.indexOf(canvas)]!
       const layer = prepareCurve(canvas, plot, range, seed)
       layers.set(canvas, layer)
-      layer.draw(phase.current, marker)
+      layer?.draw(phase.current, marker)
     }
 
     function tick(time: number) {

@@ -1,3 +1,33 @@
+const symbols = {
+  home: (
+    <>
+      <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.3" />
+      <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.3" />
+      <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.3" />
+      <rect x="14" y="14" width="6.5" height="6.5" rx="1.3" />
+    </>
+  ),
+  biological: (
+    <path d="M9 3c0 10 12 3 12 12M3 9c9 0 2 12 12 12M4 20c12 0 0-16 16-16 M7 15l2 2M15 7l2 2 M5 19l-1-1 M19 5l-1-1" />
+  ),
+  ontology: (
+    <>
+      <circle cx="12" cy="5" r="2.8" />
+      <circle cx="5" cy="18" r="2.8" />
+      <circle cx="19" cy="18" r="2.8" />
+      <path d="M10.5 7.5l-4 8 M13.5 7.5l4 8M8 18h8" />
+    </>
+  ),
+  chevron: <path d="M9 5l7 7-7 7" />,
+  link: (
+    <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19" />
+  ),
+  folder: (
+    <path d="M2 7V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z M2 10h20" />
+  ),
+  function: <path d="M5 20c4 1 5-3 6-8s1-9 6-8M7 10h9M16 14l5 6m0-6-5 6" />,
+}
+
 const paths = {
   search: "M17 17l4.5 4.5 M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0",
   close: "M6 6l12 12M6 18L18 6",
@@ -17,10 +47,21 @@ const paths = {
   shuffle: "M3 6h3c5 0 6 12 12 12h3M3 18h3c2 0 3-2 4-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3m0 6 3 3-3 3",
 }
 
-export function Icon({ name }: { name: keyof typeof paths }) {
+export type IconName = keyof typeof paths | keyof typeof symbols
+
+export function Icon({ name }: { name: IconName }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
-      <path d={paths[name]} strokeWidth={name === "drag" ? 4 : 1.7} />
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="icon"
+      strokeWidth={name === "drag" ? 4 : 1.7}
+    >
+      {name in symbols ? (
+        symbols[name as keyof typeof symbols]
+      ) : (
+        <path d={paths[name as keyof typeof paths]} />
+      )}
     </svg>
   )
 }

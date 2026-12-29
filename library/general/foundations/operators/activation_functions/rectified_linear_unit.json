@@ -1,8 +1,10 @@
 {
   "identifier": "rectified_linear_unit",
+  "slug": "relu",
   "name": "Rectified Linear Unit",
   "display_name": "ReLU",
   "aliases": ["Rectifier", "Rectified linear activation"],
+  "keywords": ["整流线性单元", "修正线性单元", "激活函数"],
   "definition": "ReLU maps each negative input to zero and leaves every nonnegative input unchanged.",
   "formula": "y = max(0, x)",
   "input": "Real-valued tensor",
@@ -17,6 +19,10 @@
   "visualization": "function_curve",
   "breakpoints": [0],
   "references": [
+    {
+      "name": "Google Machine Learning Glossary · ReLU",
+      "url": "https://developers.google.com/machine-learning/glossary#rectified-linear-unit-relu"
+    },
     {
       "name": "ONNX · Relu, version 14",
       "url": "https://onnx.ai/onnx/operators/onnx__Relu.html#relu-14"

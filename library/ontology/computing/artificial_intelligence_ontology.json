@@ -1,6 +1,8 @@
 {
   "name": "Artificial Intelligence Ontology",
   "prefix": "aio",
+  "definition": "A controlled vocabulary for artificial intelligence concepts and their relationships.",
+  "keywords": ["人工智能本体"],
   "source": "https://github.com/berkeleybop/artificial-intelligence-ontology",
   "vocabulary": "https://raw.githubusercontent.com/berkeleybop/artificial-intelligence-ontology/main/aio.obo"
 }

@@ -60,6 +60,13 @@ class LibraryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown ontology"):
             Library([item.model_copy(update={"ontology": "missing:term"})])
 
+    def test_short_addresses_cannot_shadow_another_entry(self):
+        first = entry("rectified_linear_unit", "ReLU").model_copy(update={"slug": "relu"})
+        second = entry("relu", "Other")
+        for entries in ([first, second], [second, first]):
+            with self.assertRaisesRegex(ValueError, "Duplicate Library URL"):
+                Library(entries)
+
     def test_file_name_must_match_identifier(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

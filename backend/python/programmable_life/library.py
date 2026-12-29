@@ -26,6 +26,9 @@ class Record(BaseModel):
 class Ontology(Record):
     name: Text
     prefix: Identifier
+    category: tuple[Text, ...] = ()
+    definition: Text | None = None
+    keywords: tuple[Text, ...] = ()
     source: Link
     vocabulary: Link
 
@@ -43,23 +46,33 @@ class Summary(Record):
     breakpoints: tuple[FiniteFloat, ...] = ()
 
 
-class Entry(Summary):
+class Card(Summary):
+    slug: Identifier | None = None
     category: tuple[Text, ...] = ()
     definition: Text
     aliases: tuple[Text, ...] = ()
+    keywords: tuple[Text, ...] = ()
+    ontology: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*:\S+$")
+    visualization: Literal["function_curve"] | None = None
+
+
+class Entry(Card):
     properties: tuple[Text, ...] = ()
     input: Text | None = None
     output: Text | None = None
     parameters: tuple[Text, ...] = ()
     hyperparameters: tuple[Text, ...] = ()
-    ontology: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]*:\S+$")
-    visualization: Literal["function_curve"] | None = None
     references: tuple[Reference, ...] = ()
 
 
 class Page(Record):
     items: list[Summary]
     more: bool
+
+
+class Catalog(Record):
+    folders: tuple[str, ...]
+    items: tuple[Card | Ontology, ...]
 
 
 def search_key(value: str) -> str:
@@ -71,20 +84,26 @@ class Library:
     def __init__(self, entries: Iterable[Entry], ontologies: Iterable[Ontology] = ()):
         self.entries: dict[str, Entry] = {}
         self.ontologies: dict[str, Ontology] = {}
+        self.folders: tuple[str, ...] = ()
         self._index: list[tuple[str, str, str]] = []
         for source in ontologies:
             if source.prefix in self.ontologies:
                 raise ValueError(f"Duplicate ontology prefix: {source.prefix}")
             self.ontologies[source.prefix] = source
 
+        paths: set[str] = set()
         for entry in entries:
             key = entry.identifier
             if key in self.entries:
                 raise ValueError(f"Duplicate entry: {key}")
+            names = {key, entry.slug or key}
+            if paths.intersection(names):
+                raise ValueError(f"Duplicate Library URL for {key}")
+            paths.update(names)
             if entry.ontology and entry.ontology.split(":")[0] not in self.ontologies:
                 raise ValueError(f"Unknown ontology in {key}: {entry.ontology}")
             self.entries[key] = entry
-            terms = (entry.display_name, entry.name, key, *entry.aliases)
+            terms = (entry.display_name, entry.name, key, *entry.aliases, *entry.keywords)
             self._index.append(
                 (search_key(entry.display_name), key, "|".join(map(search_key, terms)))
             )
@@ -101,11 +120,25 @@ class Library:
                     category = path.parent.relative_to(root).parts
                     yield entry.model_copy(update={"category": category})
 
-        sources = (
-            Ontology.model_validate_json(path.read_bytes())
-            for path in sorted((root / "ontology").rglob("*.json"))
+        def sources():
+            for path in sorted((root / "ontology").rglob("*.json")):
+                source = Ontology.model_validate_json(path.read_bytes())
+                category = path.parent.relative_to(root).parts
+                yield source.model_copy(update={"category": category})
+
+        library = cls(entries(), sources())
+        library.folders = tuple(
+            path.relative_to(root).as_posix()
+            for path in sorted(root.rglob("*"))
+            if path.is_dir()
+            and not any(p.startswith(".") for p in path.relative_to(root).parts)
         )
-        return cls(entries(), sources)
+        return library
+
+    def catalog(self) -> Catalog:
+        return Catalog(
+            folders=self.folders, items=(*self.entries.values(), *self.ontologies.values())
+        )
 
     def search(
         self,

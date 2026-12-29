@@ -6,7 +6,7 @@ import { Evaluate } from "./Evaluate"
 import type { Draft } from "./useComposition"
 import { usePlotWidth } from "../visualization/FunctionCurve"
 
-const modes = ["Compare", "Build", "Evaluate"] as const
+export const modes = ["Compare", "Build", "Evaluate"] as const
 type Mode = (typeof modes)[number]
 
 type Props = {

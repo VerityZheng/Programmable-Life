@@ -16,6 +16,7 @@ All routes below start with `/api`. The service reads the Library and the labora
 
 | Method | Path | Result |
 | --- | --- | --- |
+| GET | `/browse` | Category paths, entry summaries, and ontology sources for the Library homepage |
 | GET | `/library` | Entries ordered by display name, filtered by `query` and `runnable` and paged with `offset` and `limit` |
 | GET | `/library/{identifier}` | One entry with its category, ontology source, and execution availability |
 | POST | `/operators/{identifier}` | One output vector |
